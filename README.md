@@ -52,6 +52,25 @@ https://github.com/AraiYuhki/UnityMcpServer.git?path=Packages/jp.xeon.unity-mcp-
 2. `Create` > `MCPServerSetting` を選択
 3. 作成されたアセットでポート番号を設定
 
+### 認証と自動接続
+
+リクエストには `Authorization: Bearer <token>` が必須です（トークンは `UserSettings/UnityMcpAuthToken`）。
+`Origin` ヘッダー付き、または `Host` がループバック以外のリクエストは拒否されます。
+
+Unity起動時に `claude` CLI が PATH にあれば、トークン付きの接続設定を Claude Code の local スコープ
+（`~/.claude.json`）へ自動登録します。トークンを git 管理下の `.mcp.json` に書く必要はありません。
+登録後は Claude Code で `/mcp` から再接続してください。
+
+複数のクライアント（複数の Claude Code セッションなど）が同時に接続できます。セッションは `initialize` ごとに独立し、最大32件を保持します（超えると最も使われていないものから破棄）。
+
+- `Tools` > `Register MCP Client (Claude Code)`: 手動で再登録
+- `Tools` > `Unregister MCP Client (Claude Code)`: 自動登録した設定を手動で解除
+- `Tools` > `Copy MCP Client Config`: 他クライアント向けの設定JSON（トークン入り）をコピー。コミットしないこと
+
+Unity Editor を終了すると、自動登録した local スコープの設定は自動で解除されます（次回起動時に再登録）。
+手動で同名の設定を入れていた場合は、Unity が登録した記録が無いため解除されません。
+強制終了やクラッシュでは解除されず設定が残りますが、ポートとトークンは変わらないためそのまま使えます。
+
 ### サーバーのリスタート
 
 ポート番号を変更した場合など、サーバーを再起動したい場合は：

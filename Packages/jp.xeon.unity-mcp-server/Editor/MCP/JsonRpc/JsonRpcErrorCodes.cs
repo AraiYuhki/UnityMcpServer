@@ -18,5 +18,10 @@ namespace UnityMcp.JsonRpc
         /// セッションIDが一致しない。initialize からやり直す必要がある。
         /// </summary>
         public static int InvalidSession => -32002;
+
+        /// <summary>
+        /// 認証トークンが無い・不正、またはブラウザ/不正なHostからのリクエスト。
+        /// </summary>
+        public static int Unauthorized => -32003;
     }
 }

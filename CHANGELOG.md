@@ -6,6 +6,26 @@
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-16
+
+### Added
+- 認証を追加: `Authorization: Bearer` トークン必須、`Origin` ヘッダー付き（ブラウザ）と非ループバックの `Host`（DNS rebinding）を拒否
+  - トークンはプロジェクトごとに `UserSettings/UnityMcpAuthToken` へ保存（git管理外・再起動しても不変）
+- Claude Code への自動登録（`claude mcp add --scope local`）を追加。ポートまたはトークンが変わると起動時に自動で再登録する
+  - `Tools/Register MCP Client (Claude Code)`: 手動で再登録
+  - `Tools/Copy MCP Client Config`: 他のクライアント向けの設定JSON（トークン入り）をクリップボードへコピー
+  - `Tools/Unregister MCP Client (Claude Code)`: 自動登録した設定を手動で解除
+- Unity Editor 終了時（`EditorApplication.quitting`）に、自動登録した設定を `claude mcp remove` で解除する
+  - 自動登録した記録がある場合のみ解除する（手動で入れた同名の設定は消さない）。待機は最大5秒
+  - 解除時に登録の記録も削除するため、次回起動時に再登録される
+  - 強制終了・クラッシュでは解除されない（ポートとトークンは固定のため残った設定もそのまま使える）
+- 複数のMCPクライアントの同時接続に対応（セッションをIDごとに管理）
+  - `initialize` ごとに独立したセッションを発行。1クライアントの `DELETE` や再接続が他のクライアントを無効にしない
+  - セッションはドメインリロードをまたいで復元。上限32件で、超えたら最後に使われてから最も経つものを破棄
+
+### Changed
+- **破壊的変更**: トークン無しのクライアントは 401 で拒否される。`.mcp.json` に `headers` が無い既存設定は、上記の自動登録（local スコープが優先）か手動設定が必要
+- `Randomize MCP Server Port` 実行後に自動で再登録する
 
 ## [2.11.0] - 2026-11-29
 

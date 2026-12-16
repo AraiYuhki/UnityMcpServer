@@ -6,6 +6,7 @@ using System.Threading;
 using Newtonsoft.Json;
 using UnityEditor;
 using UnityEngine;
+using UnityMcp.Auth;
 using UnityMcp.JsonRpc;
 using UnityMcp.Transport;
 
@@ -21,11 +22,24 @@ namespace UnityMcp
     {
         private static HttpListener listener;
         private static Thread thread;
-        private static McpSession session;
-        private static McpMethodRouter methodRouter;
+        private static readonly McpSessionRegistry sessions = new McpSessionRegistry();
+        private static string authToken;
+        private static int listeningPort;
 
-        /// <summary>ドメインリロードをまたいでセッションIDを保持するためのSessionStateキー</summary>
-        private const string SessionIdKey = "UnityMcp.SessionId";
+        /// <summary>現在待ち受けているポート。未起動なら0。</summary>
+        public static int Port => listeningPort;
+
+        /// <summary>クライアントが Authorization: Bearer に載せる認証トークン。</summary>
+        public static string AuthToken => authToken;
+
+        /// <summary>リスナーが起動しているか。</summary>
+        public static bool IsRunning => listener != null && listener.IsListening;
+
+        /// <summary>ドメインリロードをまたいでセッションID一覧（JSON配列）を保持するためのSessionStateキー</summary>
+        private const string SessionIdsKey = "UnityMcp.SessionIds";
+
+        /// <summary>単一セッション時代のキー。残っていれば削除する</summary>
+        private const string LegacySessionIdKey = "UnityMcp.SessionId";
 
         /// <summary>
         /// メインスレッドでの実行待ちリクエスト。
@@ -35,12 +49,15 @@ namespace UnityMcp
 
         static McpServer()
         {
+            // バッチモードのエディタは AssetImportWorker などの補助プロセスでもあるため、ポートを奪わないよう起動しない
             if (Application.isBatchMode)
             {
                 return;
             }
             Start();
             EditorApplication.quitting += Stop;
+            // 終了時に自動登録したクライアント設定を解除する（ドメインリロードでは呼ばれない）
+            EditorApplication.quitting += McpClientRegistrar.UnregisterOnQuit;
             // ドメインリロード前にリスナーを閉じないと、リロード後の Start で同じポートを bind できず起動失敗する
             AssemblyReloadEvents.beforeAssemblyReload += StopForReload;
         }
@@ -64,21 +81,9 @@ namespace UnityMcp
             try
             {
                 var port = ResolvePort();
+                authToken = McpAuthToken.LoadOrCreate();
 
-                // ドメインリロード時は以前のセッションIDを復元してReadyへ戻す
-                var persistedId = SessionState.GetString(SessionIdKey, "");
-                if (!string.IsNullOrEmpty(persistedId))
-                {
-                    session = new McpSession(persistedId);
-                    session.Restore();
-                }
-                else
-                {
-                    session = new McpSession();
-                }
-                SessionState.SetString(SessionIdKey, session.SessionId);
-
-                methodRouter = new McpMethodRouter(session);
+                RestoreSessions();
                 McpToolRouter.Initialize();
 
                 listener = new HttpListener();
@@ -88,6 +93,8 @@ namespace UnityMcp
                 thread = new Thread(ListenLoop);
                 thread.IsBackground = true;
                 thread.Start();
+                listeningPort = port;
+                McpClientRegistrar.RegisterIfChanged();
 
                 Debug.Log($"[MCP] Server started on http://localhost:{port}/mcp/");
             }
@@ -99,17 +106,37 @@ namespace UnityMcp
 
         private static void Stop()
         {
-            // 終了・手動再起動時はセッションIDをクリアして次回は新セッションを生成する
-            SessionState.EraseString(SessionIdKey);
+            // 終了・手動再起動時は全セッションを破棄し、クライアントに initialize からやり直させる
+            SessionState.EraseString(SessionIdsKey);
+            SessionState.EraseString(LegacySessionIdKey);
+            sessions.Clear();
             StopListener();
         }
 
         /// <summary>
-        /// ドメインリロード前にリスナーだけ閉じる。SessionId は保持して、リロード後の Start で復元する。
+        /// ドメインリロード前にリスナーだけ閉じる。全セッションIDを保存して、リロード後の Start で復元する。
+        /// SessionState はメインスレッド専用なので、作成・破棄のたびではなくここでまとめて書き込む。
         /// </summary>
         private static void StopForReload()
         {
+            SessionState.SetString(SessionIdsKey, JsonConvert.SerializeObject(sessions.SnapshotIds()));
             StopListener();
+        }
+
+        private static void RestoreSessions()
+        {
+            SessionState.EraseString(LegacySessionIdKey);
+            var json = SessionState.GetString(SessionIdsKey, "");
+            SessionState.EraseString(SessionIdsKey);
+            if (string.IsNullOrEmpty(json))
+            {
+                return;
+            }
+
+            foreach (var id in JsonConvert.DeserializeObject<string[]>(json) ?? new string[0])
+            {
+                sessions.Restore(id);
+            }
         }
 
         private static void StopListener()
@@ -130,6 +157,7 @@ namespace UnityMcp
             finally
             {
                 listener = null;
+                listeningPort = 0;
             }
 
             thread?.Join(TimeSpan.FromSeconds(3));
@@ -207,12 +235,47 @@ namespace UnityMcp
         {
             try
             {
+                if (!IsAuthorized(ctx))
+                {
+                    return;
+                }
+
                 DispatchByHttpMethod(ctx);
             }
             catch (Exception e)
             {
                 Debug.LogWarning($"[MCP] Request handling error: {e.Message}");
             }
+        }
+
+        /// <summary>
+        /// Origin（ブラウザ）、Host（DNS rebinding）、Bearer トークンを検査する。
+        /// 拒否時は理由を構造化 JSON で返して false を返す。
+        /// </summary>
+        private static bool IsAuthorized(HttpListenerContext ctx)
+        {
+            var headers = ctx.Request.Headers;
+            var result = McpRequestAuthenticator.Evaluate(
+                headers["Origin"], headers["Host"], headers["Authorization"], authToken);
+
+            switch (result)
+            {
+                case McpRequestAuthenticator.Result.Allowed:
+                    return true;
+                case McpRequestAuthenticator.Result.Unauthorized:
+                    ctx.Response.Headers["WWW-Authenticate"] = "Bearer";
+                    RejectRequest(ctx, 401, "Authentication required. Register the client with Tools/Register MCP Client.");
+                    return false;
+                default:
+                    RejectRequest(ctx, 403, $"Request rejected: {result}.");
+                    return false;
+            }
+        }
+
+        private static void RejectRequest(HttpListenerContext ctx, int statusCode, string message)
+        {
+            JsonRpcHttpWriter.WriteError(
+                ctx, null, JsonRpcErrorCodes.Unauthorized, message, new { retryable = false }, statusCode);
         }
 
         private static void DispatchByHttpMethod(HttpListenerContext ctx)
@@ -242,14 +305,20 @@ namespace UnityMcp
                 return;
             }
 
-            bool isInitialize = request.Method == "initialize";
-            if (!IsSessionHeaderValid(ctx, isInitialize))
+            // initialize は常に新しいセッションを作る。クライアントごとに独立したIDを持つため、
+            // 1つのクライアントが切断・再接続しても他のクライアントのセッションは無効にならない
+            McpMethodRouter router;
+            if (request.Method == "initialize")
+            {
+                router = sessions.Create();
+            }
+            else if (!TryResolveSession(ctx, out router))
             {
                 return;
             }
 
             pendingRequests[ctx] = request;
-            McpDispatcher.Enqueue(() => ExecuteAndRespond(ctx, request));
+            McpDispatcher.Enqueue(() => ExecuteAndRespond(ctx, request, router));
         }
 
         /// <summary>
@@ -285,14 +354,14 @@ namespace UnityMcp
         /// Routes the request through McpMethodRouter and writes the response.
         /// Runs on the Unity main thread via McpDispatcher.
         /// </summary>
-        private static async void ExecuteAndRespond(HttpListenerContext ctx, JsonRpcRequest request)
+        private static async void ExecuteAndRespond(HttpListenerContext ctx, JsonRpcRequest request, McpMethodRouter router)
         {
             try
             {
-                var response = await methodRouter.RouteAsync(request);
+                var response = await router.RouteAsync(request);
                 if (TryClaimResponse(ctx))
                 {
-                    SendRouteResult(ctx, response);
+                    SendRouteResult(ctx, response, router.Session);
                 }
             }
             catch (Exception e)
@@ -314,15 +383,15 @@ namespace UnityMcp
             return pendingRequests.TryRemove(ctx, out _);
         }
 
-        private static void SendRouteResult(HttpListenerContext ctx, JsonRpcResponse response)
+        private static void SendRouteResult(HttpListenerContext ctx, JsonRpcResponse response, McpSession session)
         {
             if (response == null)
             {
-                RespondAccepted(ctx);
+                RespondAccepted(ctx, session);
                 return;
             }
 
-            AddSessionHeader(ctx);
+            AddSessionHeader(ctx, session);
 
             if (AcceptsSse(ctx.Request))
             {
@@ -340,12 +409,12 @@ namespace UnityMcp
         /// </summary>
         private static void HandleGet(HttpListenerContext ctx)
         {
-            if (!IsSessionHeaderValid(ctx, false))
+            if (!TryResolveSession(ctx, out var router))
             {
                 return;
             }
 
-            AddSessionHeader(ctx);
+            AddSessionHeader(ctx, router.Session);
             KeepSseConnectionAlive(ctx.Response);
         }
 
@@ -384,31 +453,27 @@ namespace UnityMcp
         }
 
         /// <summary>
-        /// Terminates the current session and prepares for a fresh initialize handshake.
+        /// Terminates only the requesting client's session. Other clients' sessions stay valid.
         /// </summary>
         private static void HandleDelete(HttpListenerContext ctx)
         {
-            if (!IsSessionHeaderValid(ctx, false))
+            if (!TryResolveSession(ctx, out var router))
             {
                 return;
             }
 
-            session = new McpSession();
-            methodRouter = new McpMethodRouter(session);
+            sessions.Remove(router.Session.SessionId);
 
             ctx.Response.StatusCode = 200;
             ctx.Response.Close();
         }
 
-        private static bool IsSessionHeaderValid(HttpListenerContext ctx, bool skipValidation)
+        /// <summary>
+        /// Mcp-Session-Id ヘッダーからセッションを引く。未登録なら構造化エラーを返して false。
+        /// </summary>
+        private static bool TryResolveSession(HttpListenerContext ctx, out McpMethodRouter router)
         {
-            if (skipValidation)
-            {
-                return true;
-            }
-
-            var headerValue = ctx.Request.Headers["Mcp-Session-Id"];
-            if (headerValue == session.SessionId)
+            if (sessions.TryGet(ctx.Request.Headers["Mcp-Session-Id"], out router))
             {
                 return true;
             }
@@ -424,7 +489,7 @@ namespace UnityMcp
             return false;
         }
 
-        private static void AddSessionHeader(HttpListenerContext ctx)
+        private static void AddSessionHeader(HttpListenerContext ctx, McpSession session)
         {
             ctx.Response.Headers.Add("Mcp-Session-Id", session.SessionId);
         }
@@ -445,9 +510,9 @@ namespace UnityMcp
             JsonRpcHttpWriter.WriteError(ctx, null, JsonRpcErrorCodes.ParseError, message);
         }
 
-        private static void RespondAccepted(HttpListenerContext ctx)
+        private static void RespondAccepted(HttpListenerContext ctx, McpSession session)
         {
-            AddSessionHeader(ctx);
+            AddSessionHeader(ctx, session);
             // 202はボディを持たないため Content-Type は設定しない（空ボディをJSONと宣言しないため）
             ctx.Response.StatusCode = 202;
             ctx.Response.ContentLength64 = 0;

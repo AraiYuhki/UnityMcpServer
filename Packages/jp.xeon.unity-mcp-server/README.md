@@ -61,6 +61,16 @@ https://github.com/AraiYuhki/UnityMcpServer.git?path=Packages/jp.xeon.unity-mcp-
 使用中のポートを避けて 10000〜49151 からランダムに選択し、設定に保存してサーバーを自動で再起動します。
 プロジェクト直下の `.mcp.json` に `unity-mcp` のエントリがある場合はURLも更新されるため、MCPクライアントを再接続してください。
 
+### 認証と自動接続
+
+リクエストには `Authorization: Bearer <token>` が必須です（トークンは `UserSettings/UnityMcpAuthToken`）。
+`Origin` ヘッダー付き、または `Host` がループバック以外のリクエストは拒否されます。
+
+Unity起動時に `claude` CLI が PATH にあれば、トークン付きの接続設定を Claude Code の local スコープへ自動登録し、Editor終了時に解除します。
+他のクライアントは `Tools` > `Copy MCP Client Config` の設定JSON（トークン入り）を使ってください。コミットしないこと。
+手動操作は `Tools` > `Register MCP Client (Claude Code)` / `Unregister MCP Client (Claude Code)` です。
+複数のクライアントが同時に接続できます（セッションは `initialize` ごとに独立）。
+
 ### サーバーのリスタート
 
 ポート番号を変更した場合など、サーバーを再起動したい場合は：

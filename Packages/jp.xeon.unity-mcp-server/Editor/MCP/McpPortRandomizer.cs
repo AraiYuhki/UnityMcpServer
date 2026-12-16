@@ -2,6 +2,7 @@ using System.IO;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityMcp.Auth;
 
 namespace UnityMcp
 {
@@ -30,6 +31,7 @@ namespace UnityMcp
 
             McpServer.Restart();
             Debug.Log($"[MCP] Port changed to {port}. {UpdateClientConfig(port)}");
+            McpClientRegistrar.RegisterIfChanged();
         }
 
         private static McpServerSetting FindOrCreateSetting()
