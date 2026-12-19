@@ -225,6 +225,21 @@ public class MyCustomTool : IMcpTool
 名前が既存ツールと重複した場合は警告付きでスキップされます。
 動的に生成するツールは `McpToolRouter.TryRegisterTool(IMcpTool)` でも登録できます。詳細は [Documentation~/index.md](Packages/jp.xeon.unity-mcp-server/Documentation~/index.md) を参照してください。
 
+## 開発者向け: 複数バージョンでのテスト
+
+パッケージの EditMode テストを、複数の Unity バージョンでまとめて実行できます（Windows / PowerShell 7）。
+
+```powershell
+./tools/Test-UnityVersions.ps1                          # 6000.0 / 6000.6 / 6000.7
+./tools/Test-UnityVersions.ps1 -Versions 6000.0, 6000.7.0f1  # 系列またはバージョンを指定
+./tools/Test-UnityVersions.ps1 -Clean                   # キャッシュを捨てて実行
+```
+
+- 系列ごとに一時フォルダへ専用のプロジェクトを作るため、開発用プロジェクトを Editor で開いたままでも実行できます
+- 指定のないときは、各系列でインストール済みの最も新しい Editor を使います
+- すべて成功した場合のみ終了コード 0 になります（Editor が無くて実行できなかった系列があれば 1）
+- 対象の系列を増やすには `tools/unity-test/manifest-<系列>.json` を追加します
+
 ## ライセンス
 
 MIT OR Apache-2.0
