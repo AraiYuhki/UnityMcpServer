@@ -21,8 +21,8 @@ namespace UnityMcp.Tools.Console
         [JsonProperty("message")]
         public string Message { get; private set; }
 
-        /// <summary>スタックトレース</summary>
-        [JsonProperty("stackTrace")]
+        /// <summary>スタックトレース。省略した場合はnullで、出力されない。</summary>
+        [JsonProperty("stackTrace", NullValueHandling = NullValueHandling.Ignore)]
         public string StackTrace { get; private set; }
 
         /// <summary>受信日時</summary>
@@ -43,6 +43,20 @@ namespace UnityMcp.Tools.Console
         public bool IsException()
         {
             return Type == "Exception";
+        }
+
+        /// <summary>
+        /// 応答を短くするため、スタックトレースを除いた複製を作る
+        /// </summary>
+        public LogEntry WithoutStackTrace()
+        {
+            return new LogEntry
+            {
+                Id = Id,
+                Type = Type,
+                Message = Message,
+                Timestamp = Timestamp
+            };
         }
 
         public static LogEntry Create(long id, string condition, string stackTrace, LogType logType)

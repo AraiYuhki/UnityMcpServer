@@ -6,6 +6,9 @@
 
 ## [Unreleased]
 
+### Changed
+- **挙動の変更**: `get_console_logs` は既定でスタックトレースを返さない。必要な場合は `includeStackTrace: true` を指定する
+
 ## [2.13.1] - 2026-12-20
 
 ### Fixed

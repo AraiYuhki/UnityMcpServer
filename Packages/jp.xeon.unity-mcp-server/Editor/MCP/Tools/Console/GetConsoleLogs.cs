@@ -16,7 +16,8 @@ namespace UnityMcp.Tools.Console
             "Returns cached log entries (the latest 1000, kept across Domain Reloads), each with a monotonically increasing 'id'. " +
             "Pass the 'nextToken' from a previous call (or from a state-transition tool result) as 'sinceToken' " +
             "to get only the entries that appeared since then. " +
-            "Use onlyErrors/onlyExceptions to isolate problems, e.g. 'only exceptions raised by the last operation'.";
+            "Use onlyErrors/onlyExceptions to isolate problems, e.g. 'only exceptions raised by the last operation'. " +
+            "Stack traces are omitted to keep the response short; pass includeStackTrace=true (with a narrow filter) when you need them.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
@@ -26,7 +27,8 @@ namespace UnityMcp.Tools.Console
             "\"filter\":{\"type\":\"string\",\"description\":\"Return only entries whose message contains this string.\"}," +
             "\"sinceToken\":{\"type\":\"integer\",\"description\":\"Return only entries whose id is greater than or equal to this token.\"}," +
             "\"onlyErrors\":{\"type\":\"boolean\",\"description\":\"Return only Error/Exception/Assert entries (default: false)\",\"default\":false}," +
-            "\"onlyExceptions\":{\"type\":\"boolean\",\"description\":\"Return only Exception entries (default: false)\",\"default\":false}" +
+            "\"onlyExceptions\":{\"type\":\"boolean\",\"description\":\"Return only Exception entries (default: false)\",\"default\":false}," +
+            "\"includeStackTrace\":{\"type\":\"boolean\",\"description\":\"Include the stack trace of each entry (default: false)\",\"default\":false}" +
             "},\"required\":[]}";
 
         public Task<object> Execute(string args)
@@ -37,6 +39,11 @@ namespace UnityMcp.Tools.Console
 
             var filtered = ApplyFilters(allEntries, parameters);
             var trimmed = TrimToMaxCount(filtered, parameters.MaxCount);
+            if (!parameters.IncludeStackTrace)
+            {
+                trimmed = trimmed.ConvertAll(entry => entry.WithoutStackTrace());
+            }
+
             var truncated = parameters.SinceToken > 0 && ConsoleLogCache.OldestToken > parameters.SinceToken;
 
             return Task.FromResult<object>(
@@ -148,5 +155,8 @@ namespace UnityMcp.Tools.Console
 
         [JsonProperty("onlyExceptions")]
         public bool OnlyExceptions { get; set; }
+
+        [JsonProperty("includeStackTrace")]
+        public bool IncludeStackTrace { get; set; }
     }
 }

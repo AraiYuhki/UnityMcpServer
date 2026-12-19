@@ -139,7 +139,7 @@ MCP 2026-07-28（`initialize` とセッションを持たない方式）と、20
 | テスト | `get_editmode_test_results` / `get_playmode_test_results` | テスト結果を取得 |
 | コンパイル | `compile_and_wait` | コンパイル完了まで待って確定した結果を返す |
 | コンパイル | `get_compile_errors` | コンパイルエラー・警告を取得（`state` / `isStale` 付き） |
-| Console | `get_console_logs` | ログを取得（`sinceToken` で差分取得） |
+| Console | `get_console_logs` | ログを取得（`sinceToken` で差分取得。スタックトレースは `includeStackTrace` 指定時のみ） |
 | シーン | `open_scene` / `save_scene` / `save_scene_as` | シーンを開く・保存する（ダイアログを出さない） |
 | シーン | `get_scene_hierarchy` / `get_component_info` / `get_canvas_info` | 階層・コンポーネント・Canvasの情報を取得 |
 | シーン | `create_gameobject` / `delete_gameobject` / `duplicate_gameobject` / `move_gameobject` | GameObjectの作成・削除・複製・移動 |
