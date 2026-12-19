@@ -65,6 +65,12 @@ namespace UnityMcp.Tools.Verify
         public void FinishWithTests(JObject tests)
         {
             Tests = tests;
+            if (tests.Value<string>("status") == "error")
+            {
+                Finish("error", tests.Value<string>("message"));
+                return;
+            }
+
             if (tests.Value<int>("failCount") > 0)
             {
                 Finish("tests_failed", tests.Value<string>("summary"));

@@ -7,7 +7,7 @@ namespace UnityMcp
     /// </summary>
     public class TestRunStatus
     {
-        /// <summary>"started" | "running" | "not_started"</summary>
+        /// <summary>"started" | "running" | "not_started" | "error"</summary>
         [JsonProperty("status")]
         public string Status { get; set; }
 

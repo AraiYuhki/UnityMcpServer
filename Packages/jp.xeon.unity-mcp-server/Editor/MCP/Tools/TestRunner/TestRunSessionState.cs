@@ -32,6 +32,27 @@ namespace UnityMcp
             SessionState.SetString(ResultKeyPrefix + testMode, JsonConvert.SerializeObject(summary));
         }
 
+        /// <summary>
+        /// 打ち切られた実行を終了させる。通知にはモードが含まれないため、実行中のものすべてが対象。
+        /// </summary>
+        public static void StoreError(string message)
+        {
+            foreach (var testMode in new[] { TestMode.EditMode, TestMode.PlayMode })
+            {
+                if (IsRunning(testMode))
+                {
+                    StoreErrorResult(testMode, message);
+                }
+            }
+        }
+
+        private static void StoreErrorResult(TestMode testMode, string message)
+        {
+            var result = new TestRunStatus { Status = "error", Message = message };
+            SessionState.SetBool(RunningKeyPrefix + testMode, false);
+            SessionState.SetString(ResultKeyPrefix + testMode, JsonConvert.SerializeObject(result));
+        }
+
         public static object GetStatus(TestMode testMode, string toolNameToStart)
         {
             if (IsRunning(testMode))
@@ -54,7 +75,7 @@ namespace UnityMcp
             }
 
             var result = JObject.Parse(json);
-            result["status"] = "completed";
+            result["status"] ??= "completed";
             return result;
         }
 

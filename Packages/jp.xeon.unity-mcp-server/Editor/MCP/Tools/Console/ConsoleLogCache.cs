@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Newtonsoft.Json;
 using UnityEditor;
 using UnityEngine;
 
@@ -15,6 +16,7 @@ namespace UnityMcp.Tools.Console
         private const int MaxCapacity = 1000;
         private const string SequenceKey = "UnityMcp.Console.NextSequence";
         private const string CheckpointKey = "UnityMcp.Console.Checkpoint";
+        private const string EntriesKey = "UnityMcp.Console.Entries";
 
         private static readonly Queue<LogEntry> entries = new();
         private static readonly object lockObj = new();
@@ -30,8 +32,9 @@ namespace UnityMcp.Tools.Console
             }
 
             nextSequence = LoadSequence();
+            RestoreEntries();
             Application.logMessageReceivedThreaded += OnLogReceived;
-            AssemblyReloadEvents.beforeAssemblyReload += PersistSequence;
+            AssemblyReloadEvents.beforeAssemblyReload += PersistBeforeReload;
         }
 
         /// <summary>
@@ -143,6 +146,31 @@ namespace UnityMcp.Tools.Console
                 entries.Enqueue(LogEntry.Create(nextSequence, condition, stackTrace, logType));
                 nextSequence++;
             }
+        }
+
+        /// <summary>
+        /// リロード前のログが失われると、その間のエラーを見落とすため退避する
+        /// </summary>
+        private static void PersistBeforeReload()
+        {
+            PersistSequence();
+            SessionState.SetString(EntriesKey, JsonConvert.SerializeObject(GetEntries()));
+        }
+
+        private static void RestoreEntries()
+        {
+            var json = SessionState.GetString(EntriesKey, string.Empty);
+            if (string.IsNullOrEmpty(json))
+            {
+                return;
+            }
+
+            foreach (var entry in JsonConvert.DeserializeObject<LogEntry[]>(json))
+            {
+                entries.Enqueue(entry);
+            }
+
+            SessionState.EraseString(EntriesKey);
         }
 
         private static long LoadCheckpoint()

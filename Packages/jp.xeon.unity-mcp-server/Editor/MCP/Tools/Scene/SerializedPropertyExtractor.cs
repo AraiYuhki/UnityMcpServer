@@ -65,13 +65,15 @@ namespace UnityMcp.Tools.Scene
                     continue;
                 }
 
-                enterChildren = prop.depth < PropertyMaxDepth && !prop.isArray;
+                // 文字列も内部的には文字の配列なので、配列扱いから外す
+                var isString = prop.propertyType == SerializedPropertyType.String;
+                enterChildren = prop.depth < PropertyMaxDepth && !prop.isArray && !isString;
 
-                if (prop.isArray)
+                if (prop.isArray && !isString)
                 {
                     fields[prop.propertyPath] = $"Array[{prop.arraySize}]";
                 }
-                else if (!prop.hasVisibleChildren)
+                else if (isString || !prop.hasVisibleChildren)
                 {
                     fields[prop.propertyPath] = GetPropertyValue(prop);
                 }

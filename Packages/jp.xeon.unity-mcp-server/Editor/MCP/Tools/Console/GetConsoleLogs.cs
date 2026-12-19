@@ -13,7 +13,7 @@ namespace UnityMcp.Tools.Console
 
         public string Description =>
             "Get log messages from the Unity Console (errors, warnings, and logs). " +
-            "Returns cached log entries since the last Domain Reload, each with a monotonically increasing 'id'. " +
+            "Returns cached log entries (the latest 1000, kept across Domain Reloads), each with a monotonically increasing 'id'. " +
             "Pass the 'nextToken' from a previous call (or from a state-transition tool result) as 'sinceToken' " +
             "to get only the entries that appeared since then. " +
             "Use onlyErrors/onlyExceptions to isolate problems, e.g. 'only exceptions raised by the last operation'.";
