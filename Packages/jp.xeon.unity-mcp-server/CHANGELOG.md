@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [2.13.1] - 2026-12-20
+
 ### Fixed
 - `get_component_info` / `get_prefab_component_info` が文字列の値を `Array[n]` と返していたのを修正
 - テスト実行が途中で打ち切られると「実行中」のままになり、Editorを再起動するまでテストを実行できなくなるのを修正
