@@ -31,7 +31,7 @@ namespace UnityMcp.Tools.InputSimulation
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Slider/Handle')\"}," +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Slider/Handle') Also accepts '#<instanceId>'.\"}," +
             "\"to\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Destination screen position in pixels.\"}," +
             "\"from\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Start screen position in pixels. Defaults to the element's own position.\"}," +
             "\"steps\":{\"type\":\"integer\",\"description\":\"Number of intermediate drag events (default: 10, max: 120)\",\"default\":10}," +

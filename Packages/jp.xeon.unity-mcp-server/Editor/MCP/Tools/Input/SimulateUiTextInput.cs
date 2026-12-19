@@ -37,7 +37,7 @@ namespace UnityMcp.Tools.InputSimulation
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root to the InputField/TMP_InputField GameObject (e.g. 'Canvas/Panel/NameInput')\"}," +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root to the InputField/TMP_InputField GameObject (e.g. 'Canvas/Panel/NameInput') Also accepts '#<instanceId>'.\"}," +
             "\"text\":{\"type\":\"string\",\"description\":\"Text to set. Replaces the field's current content entirely.\"}," +
             "\"submit\":{\"type\":\"boolean\",\"description\":\"If true, also invoke onEndEdit/onSubmit after setting the text (as if Enter was pressed). Default: false.\",\"default\":false}" +
             "},\"required\":[\"gameObjectPath\",\"text\"]}";

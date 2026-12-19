@@ -5,6 +5,7 @@ Unity Editor上で動作するMCP（Model Context Protocol）サーバーです�
 
 ## 機能
 
+- MCP 2026-07-28 / 2025-03-26 対応（Streamable HTTP + JSON-RPC 2.0）
 - Unity Editor起動時に自動でHTTPサーバーを開始
 - メニューからサーバーのリスタートが可能
 - テストの実行（EditMode / PlayMode）
@@ -12,7 +13,9 @@ Unity Editor上で動作するMCP（Model Context Protocol）サーバーです�
 
 ## 動作環境
 
-- Unity 6000.6 以上
+- Unity 6000.0 以上（動作確認: 6000.0.85f2 / 6000.6.0f1 / 6000.7.0f1）
+- com.unity.nuget.newtonsoft-json 3.2.1 以上
+- 任意: com.unity.inputsystem（`simulate_keyboard` / `simulate_mouse`）、com.unity.ugui（`simulate_ui_click` / `simulate_ui_drag` / `simulate_ui_text_input`）
 
 ## インストール
 
@@ -52,6 +55,12 @@ https://github.com/AraiYuhki/UnityMcpServer.git?path=Packages/jp.xeon.unity-mcp-
 2. `Create` > `MCPServerSetting` を選択
 3. 作成されたアセットでポート番号を設定
 
+#### ポート番号をランダムに変更する
+
+複数のUnityエディタを同時に開いてポートが競合する場合は、メニューの `Tools` > `Randomize MCP Server Port` を実行してください。
+使用中のポートを避けて 10000〜49151 からランダムに選択し、設定に保存してサーバーを自動で再起動します。
+プロジェクト直下の `.mcp.json` に `unity-mcp` のエントリがある場合はURLも更新されるため、MCPクライアントを再接続してください。
+
 ### 認証と自動接続
 
 リクエストには `Authorization: Bearer <token>` が必須です（トークンは `UserSettings/UnityMcpAuthToken`）。
@@ -77,46 +86,119 @@ Unity Editor を終了すると、自動登録した local スコープの設定
 
 1. メニューから `Tools` > `Restart MCP Server` を選択
 
+### GameObject の指定
+
+シーン上のオブジェクトを指す引数には、階層パス（`Canvas/Panel/Button`）のほかに `#<instanceId>` を指定できます。
+`instanceId` は `get_scene_hierarchy` や `create_gameobject` の結果に含まれます。同名のオブジェクトがある場合はIDを使ってください。
+
+### ツールの無効化
+
+`MCPServerSetting` の `Disabled Tools` に、ツール名か分類名（`verify` `test` `compile` `console` `scene` `prefab` `asset` `material` `animation` `playmode` `input` `edit` `build` `status` `code`、自作ツールは `custom`）を指定すると、一覧から除かれ、呼び出しも拒否されます。
+
+### C# の実行（既定は無効）
+
+メニューの `Tools` > `Allow MCP C# Execution` を有効にすると、`execute_csharp` が使えるようになります。
+任意のコードがEditorの権限で実行されるため、必要なときだけ有効にしてください。設定は git 管理外の `UserSettings` に保存されます。
+
 ### 組み込みツール
 
-| ツール名 | 説明 |
+| 分類 | ツール名 | 説明 |
+|------|---------|------|
+| 検証 | `verify_changes` / `get_verification_result` | コンパイル→テスト→Consoleエラー確認をまとめて実行し、判定を返す。`verdict` が `passed` のときだけ成功 |
+| コード | `execute_csharp` | C#コードを実行（既定は無効） |
+| 状態 | `check_status` | サーバーの稼働状態とコンパイル状態を確認 |
+| テスト | `run_editmode_tests` / `run_playmode_tests` | テストの実行を開始。名前・カテゴリ・アセンブリでの絞り込み、前回失敗分、git差分に関連する分のみの実行が可能 |
+| テスト | `get_editmode_test_results` / `get_playmode_test_results` | テスト結果を取得 |
+| コンパイル | `compile_and_wait` | コンパイル完了まで待って確定した結果を返す |
+| コンパイル | `get_compile_errors` | コンパイルエラー・警告を取得（`state` / `isStale` 付き） |
+| Console | `get_console_logs` | ログを取得（`sinceToken` で差分取得） |
+| シーン | `open_scene` / `save_scene` / `save_scene_as` | シーンを開く・保存する（ダイアログを出さない） |
+| シーン | `get_scene_hierarchy` / `get_component_info` / `get_canvas_info` | 階層・コンポーネント・Canvasの情報を取得 |
+| シーン | `create_gameobject` / `delete_gameobject` / `duplicate_gameobject` / `move_gameobject` | GameObjectの作成・削除・複製・移動 |
+| シーン | `add_component` / `remove_component` / `set_component_property` / `set_rect_transform` | コンポーネントの追加・削除・値の設定 |
+| シーン | `raycast` / `bake_navmesh` / `take_screenshot` | レイキャスト・NavMeshのベイク・画面の撮影 |
+| Prefab | `create_prefab` / `get_prefab_hierarchy` / `get_prefab_component_info` / `set_prefab_component_property` | Prefabの作成・参照・編集 |
+| アセット | `get_asset_list` / `find_missing_references` | アセット一覧の取得・Missing Referenceの検索 |
+| アセット | `create_script` / `read_script` | C#スクリプトの作成・読み取り（`create_script` は `overwrite=true` のときだけ上書き） |
+| アセット | `create_asset` / `move_asset` / `delete_asset` / `import_asset` | アセットの作成・移動・削除・再インポート |
+| マテリアル | `get_material_properties` / `set_material_property` | マテリアルの参照・編集 |
+| アニメーション | `get_animator_parameters` / `get_animation_clips` | Animatorのパラメータ・クリップを取得 |
+| PlayMode | `enter_play_mode` / `exit_play_mode` / `get_play_mode_state` / `step_frames` | PlayModeの開始・終了・状態取得・コマ送り |
+| 入力 | `simulate_keyboard` / `simulate_mouse` | キーボード・マウス入力（Input System が必要） |
+| 入力 | `simulate_ui_click` / `simulate_ui_drag` / `simulate_ui_text_input` | uGUIの操作（uGUI が必要） |
+| 編集 | `undo` / `redo` | 元に戻す・やり直し |
+| ビルド | `get_build_settings` / `build_project` | ビルド設定の取得・ビルド |
+
+### プロトコル
+
+MCP 2026-07-28（`initialize` とセッションを持たない方式）と、2025-03-26 の Streamable HTTP の両方に対応しています。
+クライアントがどちらで接続するかはリクエストから自動で判別します。以下は 2025-03-26 方式の説明です。
+すべてのリクエストは JSON-RPC 2.0 形式で `POST /mcp/` に送信します。
+
+#### 対応メソッド
+
+| メソッド | 説明 |
 |---------|------|
-| `check_status` | サーバーの稼働状態を確認 |
-| `run_editmode_tests` | EditModeテストを実行 |
-| `run_playmode_tests` | PlayModeテストを実行 |
-| `get_compile_errors` | 直近のコンパイルエラー・警告を取得 |
-| `get_scene_hierarchy` | 現在のシーンのGameObject階層を取得 |
-| `get_component_info` | 指定GameObjectのコンポーネント詳細を取得 |
-| `find_missing_references` | シーン・Prefab内のMissing Referenceを検索 |
-| `get_asset_list` | 指定パス以下のアセット一覧を取得 |
-| `get_console_logs` | Consoleのログ一覧を取得 |
-| `simulate_keyboard` | キーボード入力をシミュレート（PlayMode・Input System必須） |
-| `simulate_mouse` | マウス入力をシミュレート（PlayMode・Input System必須） |
-| `simulate_ui_click` | uGUI要素のクリックをシミュレート（PlayMode・uGUI必須） |
+| `initialize` | セッションの初期化（ハンドシェイク） |
+| `notifications/initialized` | 初期化完了通知 |
+| `ping` | 疎通確認 |
+| `tools/list` | 登録済みツール一覧の取得 |
+| `tools/call` | ツールの実行 |
 
-### リクエスト形式
+#### 接続フロー
+
+```
+1. POST initialize        → セッションID取得
+2. POST notifications/initialized  → 初期化完了を通知（レスポンスなし）
+3. POST tools/call         → ツール実行（以降、Mcp-Session-Id ヘッダー必須）
+```
+
+#### リクエスト例（tools/call）
 
 ```json
 {
-  "tool": "ツール名",
-  "arguments": "引数（JSON文字列）"
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "run_editmode_tests",
+    "arguments": {}
+  }
 }
 ```
 
-### レスポンス形式
+#### レスポンス例
 
 ```json
 {
-  "ok": true,
-  "result": "結果（JSON文字列）",
-  "error": "エラーメッセージ（失敗時のみ）"
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"status\":\"started\",\"message\":\"EditMode tests started. Poll the corresponding get_*_test_results tool for the outcome.\"}"
+      }
+    ],
+    "isError": false
+  }
 }
 ```
+
+`get_editmode_test_results` / `get_playmode_test_results` を呼ぶと、実行中は
+`{"status":"running", ...}`、未実行時は `{"status":"not_started", ...}`、
+完了後は `{"status":"completed","summary":"70 passed, 0 failed, 0 skipped (70 total)", ...}`
+が返る。
+
+### Claude Code 以外のクライアント
+
+`Tools` > `Copy MCP Client Config` でコピーできる、トークン入りの設定JSONを使ってください。
+トークンを含むため、git管理下のファイルには書かないでください。
 
 ### カスタムツールの登録
 
 `IMcpTool` を実装したクラスに `[McpTool]` 属性を付けると、サーバー起動時に自動で登録されます。
-このパッケージ外のEditorアセンブリで定義したツールも対象です：
+このパッケージ外のアセンブリで定義したツールも対象です：
 
 ```csharp
 using UnityMcp;
@@ -141,8 +223,7 @@ public class MyCustomTool : IMcpTool
 
 `[McpTool]` を付けた型は `IMcpTool` を実装し、公開のパラメータなしコンストラクタを持つ必要があります。
 名前が既存ツールと重複した場合は警告付きでスキップされます。
-動的に生成するツールは `McpToolRouter.TryRegisterTool(IMcpTool)` でも登録できます。
-詳細は [Documentation~/index.md](Packages/jp.xeon.unity-mcp-server/Documentation~/index.md) を参照してください。
+動的に生成するツールは `McpToolRouter.TryRegisterTool(IMcpTool)` でも登録できます。詳細は [Documentation~/index.md](Packages/jp.xeon.unity-mcp-server/Documentation~/index.md) を参照してください。
 
 ## ライセンス
 

@@ -17,6 +17,8 @@ namespace UnityMcp
             "check_status",
             "get_compile_errors",
             "compile_and_wait",
+            "verify_changes",
+            "get_verification_result",
             "get_console_logs",
             "get_play_mode_state",
             "get_editmode_test_results",

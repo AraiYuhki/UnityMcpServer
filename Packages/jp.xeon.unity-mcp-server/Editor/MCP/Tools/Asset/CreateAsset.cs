@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using UnityEditor;
@@ -23,7 +22,8 @@ namespace UnityMcp.Tools.Asset
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
             "\"typeName\":{\"type\":\"string\",\"description\":\"ScriptableObject type name (e.g. 'MyDataAsset')\"}," +
-            "\"savePath\":{\"type\":\"string\",\"description\":\"Asset path to save (e.g. 'Assets/Data/MyData.asset')\"}" +
+            "\"savePath\":{\"type\":\"string\",\"description\":\"Asset path to save (e.g. 'Assets/Data/MyData.asset')\"}," +
+            "\"overwrite\":{\"type\":\"boolean\",\"description\":\"Replace the asset if it already exists (default: false)\",\"default\":false}" +
             "},\"required\":[\"typeName\",\"savePath\"]}";
 
         public Task<object> Execute(string args)
@@ -60,18 +60,18 @@ namespace UnityMcp.Tools.Asset
                     $"savePath must end with '.asset': '{parameters.SavePath}'");
             }
 
-            if (!parameters.SavePath.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase))
+            ProjectAssetPath.Require(parameters.SavePath, "savePath", allowPackages: false);
+
+            if (!parameters.Overwrite && File.Exists(Path.GetFullPath(parameters.SavePath)))
             {
                 throw new InvalidOperationException(
-                    $"savePath must start with 'Assets/': '{parameters.SavePath}'");
+                    $"Asset already exists: '{parameters.SavePath}'. Pass overwrite=true to replace it.");
             }
         }
 
         private static Type FindScriptableObjectType(string typeName)
         {
-            var type = AppDomain.CurrentDomain.GetAssemblies()
-                .SelectMany(assembly => assembly.GetTypes())
-                .FirstOrDefault(t => t.Name == typeName && typeof(ScriptableObject).IsAssignableFrom(t));
+            var type = UnityTypeFinder.FindDerived<ScriptableObject>(typeName);
 
             if (type == null)
             {
@@ -111,6 +111,9 @@ namespace UnityMcp.Tools.Asset
 
         [JsonProperty("savePath")]
         public string SavePath { get; set; } = string.Empty;
+
+        [JsonProperty("overwrite")]
+        public bool Overwrite { get; set; }
     }
 
     internal class CreateAssetResult

@@ -23,7 +23,7 @@ namespace UnityMcp.Tools.Scene
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path of the GameObject to duplicate (e.g. 'Canvas/Panel/Button')\"}," +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path of the GameObject to duplicate (e.g. 'Canvas/Panel/Button') Also accepts '#<instanceId>'.\"}," +
             "\"newName\":{\"type\":\"string\",\"description\":\"Name for the duplicated GameObject. If omitted, Unity's default naming is used.\"}" +
             "},\"required\":[\"gameObjectPath\"]}";
 
@@ -36,7 +36,7 @@ namespace UnityMcp.Tools.Scene
                 throw new InvalidOperationException("gameObjectPath is required.");
             }
 
-            var original = FindGameObject(parameters.GameObjectPath);
+            var original = GameObjectLocator.Find(parameters.GameObjectPath);
             if (original == null)
             {
                 throw new InvalidOperationException($"GameObject not found: '{parameters.GameObjectPath}'");
@@ -50,11 +50,7 @@ namespace UnityMcp.Tools.Scene
 
             var originalPath = GetHierarchyPath(original.transform);
             var newPath = GetHierarchyPath(duplicate.transform);
-#if UNITY_6000_5_OR_NEWER
-            var result = new DuplicateGameObjectResult(originalPath, newPath, duplicate.GetEntityId());
-#else
-            var result = new DuplicateGameObjectResult(originalPath, newPath, duplicate.GetInstanceID());
-#endif
+            var result = new DuplicateGameObjectResult(originalPath, newPath, GameObjectLocator.ToReference(duplicate));
             return Task.FromResult<object>(result);
         }
 
@@ -66,38 +62,6 @@ namespace UnityMcp.Tools.Scene
             }
 
             go.name = newName;
-        }
-
-        private static GameObject FindGameObject(string path)
-        {
-            var parts = path.Split('/');
-            var scene = EditorSceneManager.GetActiveScene();
-
-            GameObject root = null;
-            foreach (var go in scene.GetRootGameObjects())
-            {
-                if (go.name != parts[0])
-                {
-                    continue;
-                }
-
-                root = go;
-                break;
-            }
-
-            if (root == null)
-            {
-                return null;
-            }
-
-            if (parts.Length == 1)
-            {
-                return root;
-            }
-
-            var remaining = string.Join("/", parts, 1, parts.Length - 1);
-            var child = root.transform.Find(remaining);
-            return child != null ? child.gameObject : null;
         }
 
         private static string GetHierarchyPath(Transform t)
@@ -141,20 +105,12 @@ namespace UnityMcp.Tools.Scene
         public string NewPath { get; private set; }
 
         [JsonProperty("newInstanceId")]
-#if UNITY_6000_5_OR_NEWER
-        public EntityId NewInstanceId { get; private set; }
-#else
-        public int NewInstanceId { get; private set; }
-#endif
+        public string NewInstanceId { get; private set; }
 
         [JsonProperty("message")]
         public string Message { get; private set; }
 
-#if UNITY_6000_5_OR_NEWER
-        public DuplicateGameObjectResult(string originalPath, string newPath, EntityId newInstanceId)
-#else
-        public DuplicateGameObjectResult(string originalPath, string newPath, int newInstanceId)
-#endif
+        public DuplicateGameObjectResult(string originalPath, string newPath, string newInstanceId)
         {
             OriginalPath = originalPath;
             NewPath = newPath;

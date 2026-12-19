@@ -14,7 +14,10 @@ namespace UnityMcp.Handlers
 
             foreach (var tool in tools)
             {
-                toolInfos.Add(ConvertToToolInfo(tool));
+                if (ToolAvailability.IsEnabled(tool.Name))
+                {
+                    toolInfos.Add(ConvertToToolInfo(tool));
+                }
             }
 
             var result = new ToolsListResult
@@ -31,7 +34,8 @@ namespace UnityMcp.Handlers
             {
                 Name = tool.Name,
                 Description = tool.Description,
-                InputSchema = JObject.Parse(tool.InputSchema)
+                InputSchema = JObject.Parse(tool.InputSchema),
+                Annotations = ToolCatalog.GetAnnotations(tool.Name)
             };
         }
     }

@@ -51,12 +51,7 @@ namespace UnityMcp.Tools.Asset
                 throw new InvalidOperationException("assetPath is required.");
             }
 
-            if (!parameters.AssetPath.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase) &&
-                !parameters.AssetPath.StartsWith("Packages/", StringComparison.OrdinalIgnoreCase))
-            {
-                throw new InvalidOperationException(
-                    $"assetPath must start with 'Assets/' or 'Packages/': '{parameters.AssetPath}'");
-            }
+            ProjectAssetPath.Require(parameters.AssetPath, "assetPath");
         }
 
         private static string ResolveFullPath(string assetPath)

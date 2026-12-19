@@ -5,12 +5,14 @@ using UnityEditor.TestTools.TestRunner.Api;
 using UnityEngine;
 using UnityMcp.Tools.Animation;
 using UnityMcp.Tools.Asset;
+using UnityMcp.Tools.Code;
 using UnityMcp.Tools.Compile;
 using UnityMcp.Tools.Console;
 using UnityMcp.Tools.Editor;
 using UnityMcp.Tools.Material;
 using UnityMcp.Tools.Prefab;
 using UnityMcp.Tools.Scene;
+using UnityMcp.Tools.Verify;
 #if MCP_INPUT_SYSTEM || MCP_UGUI
 using UnityMcp.Tools.InputSimulation;
 #endif
@@ -103,6 +105,9 @@ namespace UnityMcp
             TryRegisterTool(new BakeNavMesh());
             TryRegisterTool(new GetBuildSettings());
             TryRegisterTool(new BuildProject());
+            TryRegisterTool(new ExecuteCSharp());
+            TryRegisterTool(new VerifyChanges());
+            TryRegisterTool(new GetVerificationResult());
 #if MCP_INPUT_SYSTEM
             TryRegisterTool(new SimulateKeyboard());
             TryRegisterTool(new SimulateMouse());

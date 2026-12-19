@@ -20,6 +20,13 @@ namespace UnityMcp.Handlers
                 return CreateBusyError(request, toolName);
             }
 
+            if (!ToolAvailability.IsEnabled(toolName))
+            {
+                var disabled = CallToolResult.ErrorText($"Tool '{toolName}' is disabled. The user can change this in MCPServerSetting " +
+                    "(execute_csharp: menu 'Tools/Allow MCP C# Execution').");
+                return JsonRpcResponse.Success(request.Id, disabled);
+            }
+
             var callToolResult = await ExecuteTool(toolName, argumentsJson);
             return JsonRpcResponse.Success(request.Id, callToolResult);
         }

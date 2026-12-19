@@ -18,6 +18,7 @@ namespace UnityMcp.Tools.Asset
             "Create a new C# script file in the Unity project. " +
             "Supports creating MonoBehaviour, ScriptableObject, or plain C# class scripts. " +
             "If content is provided, it will be written directly. " +
+            "An existing file is never replaced unless overwrite is true. " +
             "Otherwise, a template will be generated based on the scriptType.";
 
         public string InputSchema =>
@@ -25,7 +26,8 @@ namespace UnityMcp.Tools.Asset
             "\"assetPath\":{\"type\":\"string\",\"description\":\"Asset path for the new script (e.g. 'Assets/Scripts/Player/PlayerController.cs')\"}," +
             "\"scriptType\":{\"type\":\"string\",\"enum\":[\"MonoBehaviour\",\"ScriptableObject\",\"PlainClass\",\"Interface\",\"Enum\",\"StaticClass\"],\"description\":\"Type of script template to generate (default: 'MonoBehaviour'). Ignored if content is provided.\",\"default\":\"MonoBehaviour\"}," +
             "\"namespaceName\":{\"type\":\"string\",\"description\":\"Namespace to wrap the class in. Ignored if content is provided.\"}," +
-            "\"content\":{\"type\":\"string\",\"description\":\"Full script content. If provided, scriptType and namespaceName are ignored.\"}" +
+            "\"content\":{\"type\":\"string\",\"description\":\"Full script content. If provided, scriptType and namespaceName are ignored.\"}," +
+            "\"overwrite\":{\"type\":\"boolean\",\"description\":\"Replace the file if it already exists (default: false)\",\"default\":false}" +
             "},\"required\":[\"assetPath\"]}";
 
         public Task<object> Execute(string args)
@@ -70,11 +72,12 @@ namespace UnityMcp.Tools.Asset
                     $"assetPath must end with '.cs': '{parameters.AssetPath}'");
             }
 
-            if (!parameters.AssetPath.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase) &&
-                !parameters.AssetPath.StartsWith("Packages/", StringComparison.OrdinalIgnoreCase))
+            ProjectAssetPath.Require(parameters.AssetPath, "assetPath");
+
+            if (!parameters.Overwrite && File.Exists(Path.GetFullPath(parameters.AssetPath)))
             {
                 throw new InvalidOperationException(
-                    $"assetPath must start with 'Assets/' or 'Packages/': '{parameters.AssetPath}'");
+                    $"File already exists: '{parameters.AssetPath}'. Pass overwrite=true to replace it.");
             }
         }
 
@@ -230,6 +233,9 @@ namespace UnityMcp.Tools.Asset
 
         [JsonProperty("content")]
         public string Content { get; set; } = string.Empty;
+
+        [JsonProperty("overwrite")]
+        public bool Overwrite { get; set; }
     }
 
     internal class CreateScriptResult

@@ -43,156 +43,124 @@ AI アシスタントやビルドシステムなど、外部ツールとの連�
 
 ## API リファレンス
 
-### エンドポイント
+### 認証と自動接続
+
+リクエストには `Authorization: Bearer <token>` が必須です（トークンは `UserSettings/UnityMcpAuthToken`）。
+`Origin` ヘッダー付き、または `Host` がループバック以外のリクエストは拒否されます。
+
+Unity起動時に `claude` CLI が PATH にあれば、トークン付きの接続設定を Claude Code の local スコープへ自動登録し、Editor終了時に解除します。
+他のクライアントは `Tools` > `Copy MCP Client Config` の設定JSON（トークン入り）を使ってください。コミットしないこと。
+手動操作は `Tools` > `Register MCP Client (Claude Code)` / `Unregister MCP Client (Claude Code)` です。
+複数のクライアントが同時に接続できます（セッションは `initialize` ごとに独立）。
+
+### プロトコル
+
+MCP 2026-07-28（`initialize` とセッションを持たない方式）と、2025-03-26 の Streamable HTTP の両方に対応しています。
+クライアントがどちらで接続するかはリクエストから自動で判別します。以下は 2025-03-26 方式の説明です。
+すべてのリクエストは JSON-RPC 2.0 形式で `POST /mcp/` に送信します。
+
+#### 対応メソッド
+
+| メソッド | 説明 |
+|---------|------|
+| `initialize` | セッションの初期化（ハンドシェイク） |
+| `notifications/initialized` | 初期化完了通知 |
+| `ping` | 疎通確認 |
+| `tools/list` | 登録済みツール一覧の取得 |
+| `tools/call` | ツールの実行 |
+
+#### 接続フロー
 
 ```
-POST http://localhost:{port}/mcp/
-Content-Type: application/json
+1. POST initialize        → セッションID取得
+2. POST notifications/initialized  → 初期化完了を通知（レスポンスなし）
+3. POST tools/call         → ツール実行（以降、Mcp-Session-Id ヘッダー必須）
 ```
 
-### リクエスト
+#### リクエスト例（tools/call）
 
 ```json
 {
-  "tool": "string",      // 実行するツール名
-  "arguments": "string"  // 引数（JSON文字列）
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "run_editmode_tests",
+    "arguments": {}
+  }
 }
 ```
 
-### レスポンス
+#### レスポンス例
 
 ```json
 {
-  "ok": true,            // 成功/失敗
-  "result": "string",    // 結果（JSON文字列）
-  "error": "string"      // エラーメッセージ（失敗時）
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"status\":\"started\",\"message\":\"EditMode tests started. Poll the corresponding get_*_test_results tool for the outcome.\"}"
+      }
+    ],
+    "isError": false
+  }
 }
 ```
 
-## 組み込みツール
+`get_editmode_test_results` / `get_playmode_test_results` を呼ぶと、実行中は
+`{"status":"running", ...}`、未実行時は `{"status":"not_started", ...}`、
+完了後は `{"status":"completed","summary":"70 passed, 0 failed, 0 skipped (70 total)", ...}`
+が返る。
 
-### check_status
+### GameObject の指定
 
-サーバーの稼働状態を確認します。
+シーン上のオブジェクトを指す引数には、階層パス（`Canvas/Panel/Button`）のほかに `#<instanceId>` を指定できます。
+`instanceId` は `get_scene_hierarchy` や `create_gameobject` の結果に含まれます。同名のオブジェクトがある場合はIDを使ってください。
 
-**リクエスト例：**
-```json
-{
-  "tool": "check_status",
-  "arguments": ""
-}
-```
+### ツールの無効化
 
-**レスポンス例：**
-```json
-{
-  "ok": true,
-  "result": "true"
-}
-```
+`MCPServerSetting` の `Disabled Tools` に、ツール名か分類名（`verify` `test` `compile` `console` `scene` `prefab` `asset` `material` `animation` `playmode` `input` `edit` `build` `status` `code`、自作ツールは `custom`）を指定すると、一覧から除かれ、呼び出しも拒否されます。
 
-### run_editmode_tests
+### C# の実行（既定は無効）
 
-EditModeテストの実行を開始します。テスト完了は待たず、開始したことだけを即座に返すため、
-結果は `get_editmode_test_results` でポーリングしてください。
+メニューの `Tools` > `Allow MCP C# Execution` を有効にすると、`execute_csharp` が使えるようになります。
+任意のコードがEditorの権限で実行されるため、必要なときだけ有効にしてください。設定は git 管理外の `UserSettings` に保存されます。
 
-引数を省略するとプロジェクト全体のEditModeテストが実行されます。以下のオプションで
-絞り込んだ実行も可能です（複数指定した場合はすべて `AND` ではなく合成対象として和集合を取ります）。
+### 組み込みツール
 
-| 引数 | 型 | 説明 |
-|------|----|------|
-| `testNames` | `string[]` | テストの完全修飾名（`FixtureName.TestName`）と完全一致するものだけ実行 |
-| `groupNames` | `string[]` | テストの完全修飾名に対する正規表現。フィクスチャや名前空間単位の絞り込みに使う（例: `"^MyNamespace\\."`） |
-| `categoryNames` | `string[]` | NUnitの `[Category]` 名で絞り込み |
-| `assemblyNames` | `string[]` | アセンブリ名（`.dll`拡張子なし）で絞り込み |
-| `onlyFailures` | `boolean` | `true`の場合、そのテストモードで直近に完了した実行で失敗・スキップされたテストのみ再実行する。対象が無い場合はテストを開始せず`status: "not_started"`を返す |
-| `changedFilesOnly` | `boolean` | `true`の場合、`gitRef`との差分（未追跡ファイル含む）から変更された`.cs`ファイルを検出し、それらが属するアセンブリと、そのアセンブリに依存するアセンブリ（テストアセンブリなど）のみを実行する。変更が無ければテストを開始せず`status: "not_started"`を返す |
-| `gitRef` | `string` | `changedFilesOnly`で比較する基準のgit参照（既定値: `"HEAD"`） |
+| 分類 | ツール名 | 説明 |
+|------|---------|------|
+| 検証 | `verify_changes` / `get_verification_result` | コンパイル→テスト→Consoleエラー確認をまとめて実行し、判定を返す。`verdict` が `passed` のときだけ成功 |
+| コード | `execute_csharp` | C#コードを実行（既定は無効） |
+| 状態 | `check_status` | サーバーの稼働状態とコンパイル状態を確認 |
+| テスト | `run_editmode_tests` / `run_playmode_tests` | テストの実行を開始。名前・カテゴリ・アセンブリでの絞り込み、前回失敗分、git差分に関連する分のみの実行が可能 |
+| テスト | `get_editmode_test_results` / `get_playmode_test_results` | テスト結果を取得 |
+| コンパイル | `compile_and_wait` | コンパイル完了まで待って確定した結果を返す |
+| コンパイル | `get_compile_errors` | コンパイルエラー・警告を取得（`state` / `isStale` 付き） |
+| Console | `get_console_logs` | ログを取得（`sinceToken` で差分取得） |
+| シーン | `open_scene` / `save_scene` / `save_scene_as` | シーンを開く・保存する（ダイアログを出さない） |
+| シーン | `get_scene_hierarchy` / `get_component_info` / `get_canvas_info` | 階層・コンポーネント・Canvasの情報を取得 |
+| シーン | `create_gameobject` / `delete_gameobject` / `duplicate_gameobject` / `move_gameobject` | GameObjectの作成・削除・複製・移動 |
+| シーン | `add_component` / `remove_component` / `set_component_property` / `set_rect_transform` | コンポーネントの追加・削除・値の設定 |
+| シーン | `raycast` / `bake_navmesh` / `take_screenshot` | レイキャスト・NavMeshのベイク・画面の撮影 |
+| Prefab | `create_prefab` / `get_prefab_hierarchy` / `get_prefab_component_info` / `set_prefab_component_property` | Prefabの作成・参照・編集 |
+| アセット | `get_asset_list` / `find_missing_references` | アセット一覧の取得・Missing Referenceの検索 |
+| アセット | `create_script` / `read_script` | C#スクリプトの作成・読み取り（`create_script` は `overwrite=true` のときだけ上書き） |
+| アセット | `create_asset` / `move_asset` / `delete_asset` / `import_asset` | アセットの作成・移動・削除・再インポート |
+| マテリアル | `get_material_properties` / `set_material_property` | マテリアルの参照・編集 |
+| アニメーション | `get_animator_parameters` / `get_animation_clips` | Animatorのパラメータ・クリップを取得 |
+| PlayMode | `enter_play_mode` / `exit_play_mode` / `get_play_mode_state` / `step_frames` | PlayModeの開始・終了・状態取得・コマ送り |
+| 入力 | `simulate_keyboard` / `simulate_mouse` | キーボード・マウス入力（Input System が必要） |
+| 入力 | `simulate_ui_click` / `simulate_ui_drag` / `simulate_ui_text_input` | uGUIの操作（uGUI が必要） |
+| 編集 | `undo` / `redo` | 元に戻す・やり直し |
+| ビルド | `get_build_settings` / `build_project` | ビルド設定の取得・ビルド |
 
-`onlyFailures` と `changedFilesOnly` は明示フィルタや互いに組み合わせられます
-（例: 変更されたアセンブリの中で前回失敗したテストだけ再実行）。
+### Claude Code 以外のクライアント
 
-**リクエスト例（全件実行）：**
-```json
-{
-  "tool": "run_editmode_tests",
-  "arguments": ""
-}
-```
-
-**リクエスト例（変更箇所に関連するテストのみ）：**
-```json
-{
-  "tool": "run_editmode_tests",
-  "arguments": "{\"changedFilesOnly\":true}"
-}
-```
-
-**リクエスト例（前回の失敗・未実行のみ再実行）：**
-```json
-{
-  "tool": "run_editmode_tests",
-  "arguments": "{\"onlyFailures\":true}"
-}
-```
-
-**リクエスト例（特定のフィクスチャのみ）：**
-```json
-{
-  "tool": "run_editmode_tests",
-  "arguments": "{\"groupNames\":[\"^UnityMcp\\\\.Tests\\\\.McpToolDiscoveryTests\"]}"
-}
-```
-
-**レスポンス例：**
-```json
-{
-  "ok": true,
-  "result": "{\"status\":\"started\",\"message\":\"EditMode tests started. Poll the corresponding get_*_test_results tool for the outcome.\"}"
-}
-```
-
-絞り込み条件に該当するテストが無い場合は、実行を開始せず以下のように返します：
-```json
-{
-  "ok": true,
-  "result": "{\"status\":\"not_started\",\"message\":\"No changed .cs files detected relative to 'HEAD'. Nothing to run.\"}"
-}
-```
-
-### get_editmode_test_results
-
-`run_editmode_tests` で開始したテストの進行状況・結果を取得します。
-
-**レスポンス例（完了時）：**
-```json
-{
-  "ok": true,
-  "result": "{\"status\":\"completed\",\"summary\":\"5 passed, 0 failed, 0 skipped (5 total)\",\"totalCount\":5,\"passCount\":5,\"failCount\":0,\"skipCount\":0,\"allPassed\":true,\"failures\":[],\"skippedTests\":[]}"
-}
-```
-
-### run_playmode_tests
-
-PlayModeテストの実行を開始します。PlayMode移行時にドメインリロードが発生し
-開始要求元のawaitが失われるため、`run_editmode_tests` と同様に開始したことだけを
-即座に返します。結果は `get_playmode_test_results` でポーリングしてください。
-
-絞り込みオプション（`testNames` / `groupNames` / `categoryNames` / `assemblyNames` /
-`onlyFailures` / `changedFilesOnly` / `gitRef`）は `run_editmode_tests` と同じです。
-
-**リクエスト例：**
-```json
-{
-  "tool": "run_playmode_tests",
-  "arguments": ""
-}
-```
-
-### get_playmode_test_results
-
-`run_playmode_tests` で開始したテストの進行状況・結果を取得します。
-レスポンス形式は `get_editmode_test_results` と同じです。
+`Tools` > `Copy MCP Client Config` でコピーできる、トークン入りの設定JSONを使ってください。
+トークンを含むため、git管理下のファイルには書かないでください。
 
 ## カスタムツールの実装
 
@@ -326,7 +294,7 @@ McpToolRouter.TryRegisterTool(new CommonMcpTool(
 
 - ツール名のスペルを確認
 - カスタムツールが正しく登録されているか確認
-- `[InitializeOnLoad]` 属性が付与されているか確認
+- クラスに `[McpTool]` 属性が付与されているか確認
 
 ### レスポンスが返ってこない
 

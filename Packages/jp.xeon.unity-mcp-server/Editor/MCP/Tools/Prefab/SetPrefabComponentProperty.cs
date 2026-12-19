@@ -19,7 +19,7 @@ namespace UnityMcp.Tools.Prefab
             "Set a serialized property value on a component within a Prefab asset. " +
             "Uses PrefabUtility to load, edit, and save the Prefab. " +
             "Use get_prefab_component_info to find valid property paths. " +
-            "Supports int, float, bool, string, enum (by name), Vector2, Vector3, Vector4, Color, Quaternion, and ObjectReference (by asset path).";
+            "Supports int, float, bool, string, enum (by name), Vector2, Vector3, Vector4, Color, Quaternion, ObjectReference (by asset path), and LayerMask (layer name, array of names, 'Nothing', 'Everything' or an integer bitmask).";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
@@ -71,7 +71,7 @@ namespace UnityMcp.Tools.Prefab
                         $"Property '{propertyPath}' not found on component '{componentType}'");
                 }
 
-                ApplyValue(prop, valueToken);
+                SerializedPropertyWriter.Apply(prop, valueToken);
                 so.ApplyModifiedProperties();
 
                 PrefabUtility.SaveAsPrefabAsset(root, assetPath);
@@ -143,157 +143,6 @@ namespace UnityMcp.Tools.Prefab
 
             return null;
         }
-
-        private static void ApplyValue(SerializedProperty prop, JToken valueToken)
-        {
-            switch (prop.propertyType)
-            {
-                case SerializedPropertyType.Integer:
-                    prop.intValue = valueToken.Value<int>();
-                    break;
-                case SerializedPropertyType.Boolean:
-                    prop.boolValue = valueToken.Value<bool>();
-                    break;
-                case SerializedPropertyType.Float:
-                    prop.floatValue = valueToken.Value<float>();
-                    break;
-                case SerializedPropertyType.String:
-                    prop.stringValue = valueToken.Value<string>();
-                    break;
-                case SerializedPropertyType.Enum:
-                    ApplyEnumValue(prop, valueToken);
-                    break;
-                case SerializedPropertyType.Vector2:
-                    prop.vector2Value = ParseVector2(valueToken);
-                    break;
-                case SerializedPropertyType.Vector3:
-                    prop.vector3Value = ParseVector3(valueToken);
-                    break;
-                case SerializedPropertyType.Vector4:
-                    prop.vector4Value = ParseVector4(valueToken);
-                    break;
-                case SerializedPropertyType.Color:
-                    prop.colorValue = ParseColor(valueToken);
-                    break;
-                case SerializedPropertyType.Quaternion:
-                    prop.quaternionValue = Quaternion.Euler(ParseVector3(valueToken));
-                    break;
-                case SerializedPropertyType.ObjectReference:
-                    ApplyObjectReference(prop, valueToken);
-                    break;
-                case SerializedPropertyType.LayerMask:
-                    prop.intValue = LayerMask.NameToLayer(valueToken.Value<string>());
-                    break;
-                default:
-                    throw new InvalidOperationException(
-                        $"Unsupported property type: {prop.propertyType}");
-            }
-        }
-
-        private static void ApplyEnumValue(SerializedProperty prop, JToken valueToken)
-        {
-            var valueName = valueToken.Value<string>();
-            for (var i = 0; i < prop.enumNames.Length; i++)
-            {
-                if (string.Equals(prop.enumNames[i], valueName, StringComparison.OrdinalIgnoreCase))
-                {
-                    prop.enumValueIndex = i;
-                    return;
-                }
-            }
-
-            if (int.TryParse(valueName, out var index))
-            {
-                prop.enumValueIndex = index;
-                return;
-            }
-
-            throw new InvalidOperationException(
-                $"Invalid enum value: '{valueName}'. Valid values: {string.Join(", ", prop.enumNames)}");
-        }
-
-        private static Vector2 ParseVector2(JToken token)
-        {
-            if (token.Type == JTokenType.Object)
-            {
-                return new Vector2(
-                    token.Value<float>("x"),
-                    token.Value<float>("y"));
-            }
-
-            throw new InvalidOperationException("Vector2 value must be an object with 'x' and 'y' fields.");
-        }
-
-        private static Vector3 ParseVector3(JToken token)
-        {
-            if (token.Type == JTokenType.Object)
-            {
-                return new Vector3(
-                    token.Value<float>("x"),
-                    token.Value<float>("y"),
-                    token.Value<float>("z"));
-            }
-
-            throw new InvalidOperationException("Vector3 value must be an object with 'x', 'y', and 'z' fields.");
-        }
-
-        private static Vector4 ParseVector4(JToken token)
-        {
-            if (token.Type == JTokenType.Object)
-            {
-                return new Vector4(
-                    token.Value<float>("x"),
-                    token.Value<float>("y"),
-                    token.Value<float>("z"),
-                    token.Value<float>("w"));
-            }
-
-            throw new InvalidOperationException("Vector4 value must be an object with 'x', 'y', 'z', and 'w' fields.");
-        }
-
-        private static Color ParseColor(JToken token)
-        {
-            if (token.Type == JTokenType.String)
-            {
-                if (ColorUtility.TryParseHtmlString(token.Value<string>(), out var color))
-                {
-                    return color;
-                }
-
-                throw new InvalidOperationException(
-                    "Color string must be a valid HTML color (e.g. '#FF0000', 'red').");
-            }
-
-            if (token.Type == JTokenType.Object)
-            {
-                return new Color(
-                    token.Value<float>("r"),
-                    token.Value<float>("g"),
-                    token.Value<float>("b"),
-                    token["a"] != null ? token.Value<float>("a") : 1f);
-            }
-
-            throw new InvalidOperationException(
-                "Color value must be an HTML string (e.g. '#FF0000') or object with 'r','g','b','a' fields.");
-        }
-
-        private static void ApplyObjectReference(SerializedProperty prop, JToken valueToken)
-        {
-            var assetPath = valueToken.Value<string>();
-            if (string.IsNullOrEmpty(assetPath) || assetPath == "null")
-            {
-                prop.objectReferenceValue = null;
-                return;
-            }
-
-            var asset = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(assetPath);
-            if (asset == null)
-            {
-                throw new InvalidOperationException($"Asset not found at path: '{assetPath}'");
-            }
-
-            prop.objectReferenceValue = asset;
-        }
     }
 
     internal class SetPrefabComponentPropertyResult
@@ -328,7 +177,7 @@ namespace UnityMcp.Tools.Prefab
             ComponentType = compType;
             PropertyPath = propPath;
             NewValue = newValue;
-            Message = $"Property '{propPath}' on '{compType}' in Prefab '{assetPath}' set to '{newValue}'.";
+            Message = $"Property '{propPath}' on '{compType}' in Prefab '{assetPath}' set to {JsonConvert.SerializeObject(newValue)}.";
         }
     }
 }

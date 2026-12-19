@@ -4,7 +4,7 @@
   "displayName": "Unity MCP Server",
   "description": "Unity Editor上で動作するMCPサーバー。外部アプリケーションからHTTPリクエストを通じてUnity Editorの機能を呼び出すことができます。",
   "license": "MIT OR Apache-2.0",
-  "unity": "6000.6",
+  "unity": "6000.0",
   "author": {
     "name": "Xeon",
     "email": "xeon.lagunas@gmail.com",

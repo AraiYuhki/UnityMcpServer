@@ -23,7 +23,7 @@ namespace UnityMcp.Tools.Scene
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Button')\"}," +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Button') Also accepts '#<instanceId>'.\"}," +
             "\"anchoredPosition\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Anchored position (x, y)\"}," +
             "\"sizeDelta\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Size delta (width, height)\"}," +
             "\"anchorMin\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Anchor min (x, y)\"}," +
@@ -43,7 +43,7 @@ namespace UnityMcp.Tools.Scene
                 throw new InvalidOperationException("gameObjectPath is required.");
             }
 
-            var go = FindGameObject(gameObjectPath);
+            var go = GameObjectLocator.Find(gameObjectPath);
             if (go == null)
             {
                 throw new InvalidOperationException($"GameObject not found: '{gameObjectPath}'");
@@ -160,38 +160,6 @@ namespace UnityMcp.Tools.Scene
         private static Vector3 ParseVector3(JToken token)
         {
             return new Vector3(token.Value<float>("x"), token.Value<float>("y"), token.Value<float>("z"));
-        }
-
-        private static GameObject FindGameObject(string path)
-        {
-            var parts = path.Split('/');
-            var scene = EditorSceneManager.GetActiveScene();
-
-            GameObject root = null;
-            foreach (var go in scene.GetRootGameObjects())
-            {
-                if (go.name != parts[0])
-                {
-                    continue;
-                }
-
-                root = go;
-                break;
-            }
-
-            if (root == null)
-            {
-                return null;
-            }
-
-            if (parts.Length == 1)
-            {
-                return root;
-            }
-
-            var remaining = string.Join("/", parts, 1, parts.Length - 1);
-            var child = root.transform.Find(remaining);
-            return child != null ? child.gameObject : null;
         }
     }
 

@@ -13,5 +13,8 @@ namespace UnityMcp.Models
 
         [JsonProperty("inputSchema")]
         public JObject InputSchema { get; set; }
+
+        [JsonProperty("annotations", NullValueHandling = NullValueHandling.Ignore)]
+        public ToolAnnotations Annotations { get; set; }
     }
 }

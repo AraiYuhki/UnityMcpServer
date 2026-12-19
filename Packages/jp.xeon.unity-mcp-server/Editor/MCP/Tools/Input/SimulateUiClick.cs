@@ -31,7 +31,7 @@ namespace UnityMcp.Tools.InputSimulation
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Button')\"}," +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Button') Also accepts '#<instanceId>'.\"}," +
             "\"action\":{\"type\":\"string\",\"enum\":[\"click\",\"hold\",\"press\",\"release\"],\"description\":\"Pointer action to perform. Default: click.\"}," +
             "\"holdMs\":{\"type\":\"integer\",\"description\":\"How long to keep the pointer pressed for action 'hold' (default: 500, max: 30000)\",\"default\":500}," +
             "\"button\":{\"type\":\"string\",\"enum\":[\"left\",\"right\",\"middle\"],\"description\":\"Pointer button to report. Default: left.\"}" +

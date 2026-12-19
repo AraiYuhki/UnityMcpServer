@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using UnityEditor;
+using UnityEditor.Build;
 
 namespace UnityMcp.Tools.Editor
 {
@@ -23,7 +24,7 @@ namespace UnityMcp.Tools.Editor
         {
             var targetGroup = EditorUserBuildSettings.selectedBuildTargetGroup;
             var buildTarget = EditorUserBuildSettings.activeBuildTarget;
-            var scriptingBackend = PlayerSettings.GetScriptingBackend(targetGroup);
+            var scriptingBackend = PlayerSettings.GetScriptingBackend(NamedBuildTarget.FromBuildTargetGroup(targetGroup));
             var scenes = CollectBuildScenes();
 
             var result = new BuildSettingsResult

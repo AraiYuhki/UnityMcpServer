@@ -23,5 +23,11 @@ namespace UnityMcp.JsonRpc
         /// 認証トークンが無い・不正、またはブラウザ/不正なHostからのリクエスト。
         /// </summary>
         public static int Unauthorized => -32003;
+
+        /// <summary>MCP 2026-07-28: ヘッダーが本文と一致しない</summary>
+        public static int HeaderMismatch => -32020;
+
+        /// <summary>MCP 2026-07-28: 要求された版に対応していない</summary>
+        public static int UnsupportedProtocolVersion => -32022;
     }
 }

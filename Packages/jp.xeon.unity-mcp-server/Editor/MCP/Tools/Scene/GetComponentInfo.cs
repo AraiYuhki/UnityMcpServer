@@ -21,7 +21,7 @@ namespace UnityMcp.Tools.Scene
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Button')\"}," +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Button') Also accepts '#<instanceId>'.\"}," +
             "\"componentType\":{\"type\":\"string\",\"description\":\"Filter by component type name (e.g. 'Button'). If omitted, all components are returned.\"}" +
             "},\"required\":[\"gameObjectPath\"]}";
 
@@ -34,7 +34,7 @@ namespace UnityMcp.Tools.Scene
                 throw new InvalidOperationException("gameObjectPath is required.");
             }
 
-            var go = FindGameObject(parameters.GameObjectPath);
+            var go = GameObjectLocator.Find(parameters.GameObjectPath);
             if (go == null)
             {
                 throw new InvalidOperationException($"GameObject not found: '{parameters.GameObjectPath}'");
@@ -53,38 +53,6 @@ namespace UnityMcp.Tools.Scene
             }
 
             return JsonConvert.DeserializeObject<GetComponentInfoArgs>(args) ?? new GetComponentInfoArgs();
-        }
-
-        private static GameObject FindGameObject(string path)
-        {
-            var parts = path.Split('/');
-            var scene = EditorSceneManager.GetActiveScene();
-
-            GameObject root = null;
-            foreach (var go in scene.GetRootGameObjects())
-            {
-                if (go.name != parts[0])
-                {
-                    continue;
-                }
-
-                root = go;
-                break;
-            }
-
-            if (root == null)
-            {
-                return null;
-            }
-
-            if (parts.Length == 1)
-            {
-                return root;
-            }
-
-            var remaining = string.Join("/", parts, 1, parts.Length - 1);
-            var child = root.transform.Find(remaining);
-            return child != null ? child.gameObject : null;
         }
     }
 

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace UnityMcp.Tools.Scene
@@ -16,6 +17,10 @@ namespace UnityMcp.Tools.Scene
         /// <summary>シーンルートからの階層パス（スラッシュ区切り）</summary>
         [JsonProperty("path")]
         public string Path { get; private set; }
+
+        /// <summary>他のツールのgameObjectPathに指定できるID。シーン上のオブジェクトにのみ付く。</summary>
+        [JsonProperty("instanceId", NullValueHandling = NullValueHandling.Ignore)]
+        public string InstanceId { get; private set; }
 
         /// <summary>自身のアクティブ状態（activeSelf）</summary>
         [JsonProperty("active")]
@@ -59,6 +64,7 @@ namespace UnityMcp.Tools.Scene
             {
                 Name = go.name,
                 Path = path,
+                InstanceId = ResolveInstanceId(go),
                 Active = go.activeSelf,
                 Tag = go.tag,
                 Layer = LayerMask.LayerToName(go.layer),
@@ -82,6 +88,16 @@ namespace UnityMcp.Tools.Scene
             }
 
             return node;
+        }
+
+        private static string ResolveInstanceId(GameObject go)
+        {
+            if (!go.scene.IsValid() || EditorSceneManager.IsPreviewScene(go.scene))
+            {
+                return null;
+            }
+
+            return GameObjectLocator.ToReference(go);
         }
 
         private static List<string> CollectComponentNames(GameObject go)

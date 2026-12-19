@@ -3,11 +3,13 @@ using System.Collections.Concurrent;
 using System.IO;
 using System.Net;
 using System.Threading;
+using System.Threading.Tasks;
 using Newtonsoft.Json;
 using UnityEditor;
 using UnityEngine;
 using UnityMcp.Auth;
 using UnityMcp.JsonRpc;
+using UnityMcp.Modern;
 using UnityMcp.Transport;
 
 namespace UnityMcp
@@ -24,6 +26,7 @@ namespace UnityMcp
         private static Thread thread;
         private static readonly McpSessionRegistry sessions = new McpSessionRegistry();
         private static string authToken;
+        private static readonly ModernRouter modernRouter = new ModernRouter();
         private static int listeningPort;
 
         /// <summary>現在待ち受けているポート。未起動なら0。</summary>
@@ -188,14 +191,7 @@ namespace UnityMcp
 
         private static int ResolvePort()
         {
-            var guids = AssetDatabase.FindAssets($"t:{nameof(McpServerSetting)}");
-            if (guids is not { Length: > 0 })
-            {
-                return 7000;
-            }
-
-            var path = AssetDatabase.GUIDToAssetPath(guids[0]);
-            var setting = AssetDatabase.LoadAssetAtPath<McpServerSetting>(path);
+            var setting = McpServerSetting.LoadFromProject();
             return setting != null ? setting.Port : 7000;
         }
 
@@ -305,6 +301,12 @@ namespace UnityMcp
                 return;
             }
 
+            if (ModernProtocol.IsModern(request))
+            {
+                HandleModernPost(ctx, request);
+                return;
+            }
+
             // initialize は常に新しいセッションを作る。クライアントごとに独立したIDを持つため、
             // 1つのクライアントが切断・再接続しても他のクライアントのセッションは無効にならない
             McpMethodRouter router;
@@ -317,8 +319,40 @@ namespace UnityMcp
                 return;
             }
 
+            Dispatch(ctx, request, () => router.RouteAsync(request), router.Session);
+        }
+
+        /// <summary>
+        /// セッションを持たない方式のリクエストを処理する
+        /// </summary>
+        private static void HandleModernPost(HttpListenerContext ctx, JsonRpcRequest request)
+        {
+            if (request.IsNotification)
+            {
+                RespondAccepted(ctx, null);
+                return;
+            }
+
+            var headers = ctx.Request.Headers;
+            var error = ModernProtocol.Validate(
+                request, headers["MCP-Protocol-Version"], headers["Mcp-Method"], headers["Mcp-Name"]);
+            if (error != null)
+            {
+                JsonRpcHttpWriter.WriteError(ctx, request.Id, error.Code, error.Message, error.Data, 400);
+                return;
+            }
+
+            Dispatch(ctx, request, () => modernRouter.RouteAsync(request), null);
+        }
+
+        /// <summary>
+        /// メインスレッドでの処理を予約する
+        /// </summary>
+        private static void Dispatch(
+            HttpListenerContext ctx, JsonRpcRequest request, Func<Task<JsonRpcResponse>> route, McpSession session)
+        {
             pendingRequests[ctx] = request;
-            McpDispatcher.Enqueue(() => ExecuteAndRespond(ctx, request, router));
+            McpDispatcher.Enqueue(() => ExecuteAndRespond(ctx, request, route, session));
         }
 
         /// <summary>
@@ -351,17 +385,18 @@ namespace UnityMcp
         }
 
         /// <summary>
-        /// Routes the request through McpMethodRouter and writes the response.
+        /// Routes the request and writes the response.
         /// Runs on the Unity main thread via McpDispatcher.
         /// </summary>
-        private static async void ExecuteAndRespond(HttpListenerContext ctx, JsonRpcRequest request, McpMethodRouter router)
+        private static async void ExecuteAndRespond(
+            HttpListenerContext ctx, JsonRpcRequest request, Func<Task<JsonRpcResponse>> route, McpSession session)
         {
             try
             {
-                var response = await router.RouteAsync(request);
+                var response = await route();
                 if (TryClaimResponse(ctx))
                 {
-                    SendRouteResult(ctx, response, router.Session);
+                    SendRouteResult(ctx, response, session);
                 }
             }
             catch (Exception e)
@@ -388,6 +423,13 @@ namespace UnityMcp
             if (response == null)
             {
                 RespondAccepted(ctx, session);
+                return;
+            }
+
+            // セッションを持たない方式では、未実装のメソッドを 404 で返す決まりになっている
+            if (session == null && response.Error?.Code == JsonRpcErrorCodes.MethodNotFound)
+            {
+                JsonRpcHttpWriter.WriteJson(ctx, response, 404);
                 return;
             }
 
@@ -491,6 +533,11 @@ namespace UnityMcp
 
         private static void AddSessionHeader(HttpListenerContext ctx, McpSession session)
         {
+            if (session == null)
+            {
+                return;
+            }
+
             ctx.Response.Headers.Add("Mcp-Session-Id", session.SessionId);
         }
 

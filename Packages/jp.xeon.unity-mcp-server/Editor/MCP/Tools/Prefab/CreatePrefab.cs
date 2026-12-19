@@ -26,7 +26,7 @@ namespace UnityMcp.Tools.Prefab
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path of the source GameObject in the scene (e.g. 'Canvas/Panel/Button')\"}," +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path of the source GameObject in the scene (e.g. 'Canvas/Panel/Button') Also accepts '#<instanceId>'.\"}," +
             "\"savePath\":{\"type\":\"string\",\"description\":\"Asset path to save the Prefab (e.g. 'Assets/Prefabs/Player.prefab'). Must end with '.prefab'.\"}," +
             "\"connect\":{\"type\":\"boolean\",\"description\":\"If true, connect the scene GameObject to the new Prefab as an instance (like dragging into the Project window) instead of leaving it as a disconnected copy. Default: false.\",\"default\":false}" +
             "},\"required\":[\"gameObjectPath\",\"savePath\"]}";
@@ -36,7 +36,7 @@ namespace UnityMcp.Tools.Prefab
             var parameters = ParseArgs(args);
             ValidateArgs(parameters);
 
-            var go = FindGameObject(parameters.GameObjectPath);
+            var go = GameObjectLocator.Find(parameters.GameObjectPath);
             if (go == null)
             {
                 throw new InvalidOperationException($"GameObject not found: '{parameters.GameObjectPath}'");
@@ -99,38 +99,8 @@ namespace UnityMcp.Tools.Prefab
             {
                 throw new InvalidOperationException("savePath must end with '.prefab'.");
             }
-        }
 
-        private static GameObject FindGameObject(string path)
-        {
-            var parts = path.Split('/');
-            var scene = EditorSceneManager.GetActiveScene();
-
-            GameObject root = null;
-            foreach (var go in scene.GetRootGameObjects())
-            {
-                if (go.name != parts[0])
-                {
-                    continue;
-                }
-
-                root = go;
-                break;
-            }
-
-            if (root == null)
-            {
-                return null;
-            }
-
-            if (parts.Length == 1)
-            {
-                return root;
-            }
-
-            var remaining = string.Join("/", parts, 1, parts.Length - 1);
-            var child = root.transform.Find(remaining);
-            return child != null ? child.gameObject : null;
+            ProjectAssetPath.Require(parameters.SavePath, "savePath");
         }
     }
 

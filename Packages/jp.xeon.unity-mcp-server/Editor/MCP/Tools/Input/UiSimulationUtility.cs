@@ -21,7 +21,7 @@ namespace UnityMcp.Tools.InputSimulation
                 throw new InvalidOperationException("gameObjectPath is required.");
             }
 
-            var target = FindGameObject(path);
+            var target = GameObjectLocator.Find(path);
             if (target == null)
             {
                 throw new InvalidOperationException($"GameObject not found: '{path}'");
@@ -69,40 +69,6 @@ namespace UnityMcp.Tools.InputSimulation
                     throw new InvalidOperationException(
                         $"Invalid button: '{button}'. Use 'left', 'right', or 'middle'.");
             }
-        }
-
-        private static GameObject FindGameObject(string path)
-        {
-            var parts = path.Split('/');
-            var scene = SceneManager.GetActiveScene();
-
-            var root = FindRoot(scene, parts[0]);
-            if (root == null)
-            {
-                return null;
-            }
-
-            if (parts.Length == 1)
-            {
-                return root;
-            }
-
-            var remaining = string.Join("/", parts, 1, parts.Length - 1);
-            var child = root.transform.Find(remaining);
-            return child != null ? child.gameObject : null;
-        }
-
-        private static GameObject FindRoot(UnityEngine.SceneManagement.Scene scene, string name)
-        {
-            foreach (var go in scene.GetRootGameObjects())
-            {
-                if (go.name == name)
-                {
-                    return go;
-                }
-            }
-
-            return null;
         }
     }
 }

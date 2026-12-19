@@ -6,6 +6,29 @@
 
 ## [Unreleased]
 
+### Added
+- `verify_changes` / `get_verification_result`: コンパイル、テスト、Consoleエラーの確認をまとめて実行し、判定を返す
+- `execute_csharp`: EditorでC#を実行する。メニュー `Tools/Allow MCP C# Execution` で許可した場合のみ有効
+- GameObjectを `#<instanceId>` で指定できるようにした。`get_scene_hierarchy` が `instanceId` を返す
+- ツール注釈（`readOnlyHint` / `destructiveHint`）
+- `MCPServerSetting` でツール名・分類ごとに無効化できるようにした
+- MCP 2026-07-28 に対応（従来の 2025-03-26 方式も引き続き利用可能）
+
+### Fixed
+- LayerMask の読み取りがマスクをレイヤー番号として扱い、値が空になりConsoleエラーが出ていたのを修正
+- `initialize` で返すバージョンが `1.0.0` 固定だったのを修正
+- `set_component_property` / `set_prefab_component_property` が LayerMask にビットマスクではなくレイヤー番号を設定していたのを修正
+- アセットを読み書きするツールが `Assets/../` を使ってプロジェクト外のパスを受け付けていたのを修正
+- ドキュメントに残っていた旧形式のリクエスト/レスポンス説明を削除し、ツール一覧を更新
+
+### Changed
+- Unity 6000.7.0f1 対応を確認
+- 対応する最低バージョンを Unity 6000.6 から 6000.0 へ引き下げ（6000.0.85f2 で確認）
+- Unity 6000.7 で非推奨警告が出るAPI（`AppDomain.GetAssemblies` / `Assembly.Location` / `Assembly.Load` / `PlayerSettings.GetScriptingBackend(BuildTargetGroup)`）を置き換え
+- **挙動の変更**: `create_gameobject` / `duplicate_gameobject` が返すIDを `#<数値>` 形式の文字列に変更
+- **挙動の変更**: LayerMask の値を、レイヤー名の配列（または `Nothing` / `Everything`）で返す
+- **挙動の変更**: `create_script` と `create_asset` は既存ファイルを上書きしない。上書きするには `overwrite: true` を指定する
+
 ## [2.12.0] - 2026-12-16
 
 ### Added

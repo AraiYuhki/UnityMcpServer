@@ -26,7 +26,7 @@ namespace UnityMcp.Tools.Material
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
             "\"assetPath\":{\"type\":\"string\",\"description\":\"Direct asset path to .mat file (e.g. 'Assets/Materials/MyMat.mat')\"}," +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path to a GameObject with a Renderer component (e.g. 'Environment/Cube'). Uses sharedMaterial.\"}," +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path to a GameObject with a Renderer component (e.g. 'Environment/Cube'). Uses sharedMaterial. Also accepts '#<instanceId>'.\"}," +
             "\"materialIndex\":{\"type\":\"integer\",\"description\":\"Index of the material on the renderer (default: 0). Only used with gameObjectPath.\",\"default\":0}" +
             "}}";
 
@@ -86,7 +86,7 @@ namespace UnityMcp.Tools.Material
 
         private static UnityEngine.Material LoadMaterialFromRenderer(string gameObjectPath, int materialIndex)
         {
-            var go = FindGameObject(gameObjectPath);
+            var go = GameObjectLocator.Find(gameObjectPath);
             if (go == null)
             {
                 throw new InvalidOperationException($"GameObject not found: '{gameObjectPath}'");
@@ -203,38 +203,6 @@ namespace UnityMcp.Tools.Material
 
             var path = AssetDatabase.GetAssetPath(texture);
             return string.IsNullOrEmpty(path) ? null : path;
-        }
-
-        private static GameObject FindGameObject(string path)
-        {
-            var parts = path.Split('/');
-            var scene = EditorSceneManager.GetActiveScene();
-
-            GameObject root = null;
-            foreach (var go in scene.GetRootGameObjects())
-            {
-                if (go.name != parts[0])
-                {
-                    continue;
-                }
-
-                root = go;
-                break;
-            }
-
-            if (root == null)
-            {
-                return null;
-            }
-
-            if (parts.Length == 1)
-            {
-                return root;
-            }
-
-            var remaining = string.Join("/", parts, 1, parts.Length - 1);
-            var child = root.transform.Find(remaining);
-            return child != null ? child.gameObject : null;
         }
     }
 

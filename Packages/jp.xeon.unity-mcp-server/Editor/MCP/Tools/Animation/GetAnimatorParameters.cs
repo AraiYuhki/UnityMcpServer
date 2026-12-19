@@ -24,7 +24,7 @@ namespace UnityMcp.Tools.Animation
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path to a GameObject with an Animator component (e.g. 'Character/Model')\"}," +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path to a GameObject with an Animator component (e.g. 'Character/Model') Also accepts '#<instanceId>'.\"}," +
             "\"assetPath\":{\"type\":\"string\",\"description\":\"Direct asset path to a .controller file (e.g. 'Assets/Animations/PlayerController.controller')\"}" +
             "}}";
 
@@ -84,7 +84,7 @@ namespace UnityMcp.Tools.Animation
 
         private static AnimatorController LoadControllerFromGameObject(string gameObjectPath)
         {
-            var go = FindGameObject(gameObjectPath);
+            var go = GameObjectLocator.Find(gameObjectPath);
             if (go == null)
             {
                 throw new InvalidOperationException(
@@ -146,38 +146,6 @@ namespace UnityMcp.Tools.Animation
                 default:
                     return null;
             }
-        }
-
-        private static GameObject FindGameObject(string path)
-        {
-            var parts = path.Split('/');
-            var scene = EditorSceneManager.GetActiveScene();
-
-            GameObject root = null;
-            foreach (var go in scene.GetRootGameObjects())
-            {
-                if (go.name != parts[0])
-                {
-                    continue;
-                }
-
-                root = go;
-                break;
-            }
-
-            if (root == null)
-            {
-                return null;
-            }
-
-            if (parts.Length == 1)
-            {
-                return root;
-            }
-
-            var remaining = string.Join("/", parts, 1, parts.Length - 1);
-            var child = root.transform.Find(remaining);
-            return child != null ? child.gameObject : null;
         }
     }
 

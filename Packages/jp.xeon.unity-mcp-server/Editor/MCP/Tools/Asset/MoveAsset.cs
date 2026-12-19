@@ -55,6 +55,8 @@ namespace UnityMcp.Tools.Asset
             {
                 throw new InvalidOperationException("destinationPath is required.");
             }
+
+            ProjectAssetPath.Require(parameters.DestinationPath, "destinationPath");
         }
 
         private static void EnsureDirectoryExists(string assetPath)

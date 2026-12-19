@@ -18,11 +18,7 @@ namespace UnityMcp.Handlers
             var result = new InitializeResult
             {
                 ProtocolVersion = SupportedProtocolVersion,
-                ServerInfo = new ServerInfo
-                {
-                    Name = "unity-mcp-server",
-                    Version = "1.0.0"
-                },
+                ServerInfo = ServerIdentity.Create(),
                 Capabilities = new ServerCapabilities
                 {
                     Tools = new ToolsCapability

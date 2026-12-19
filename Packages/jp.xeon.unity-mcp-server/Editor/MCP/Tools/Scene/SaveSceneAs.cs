@@ -49,10 +49,7 @@ namespace UnityMcp.Tools.Scene
                 throw new InvalidOperationException("scenePath is required.");
             }
 
-            if (!scenePath.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase))
-            {
-                throw new InvalidOperationException($"scenePath must start with 'Assets/': '{scenePath}'");
-            }
+            ProjectAssetPath.Require(scenePath, "scenePath", allowPackages: false);
 
             if (!scenePath.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
             {

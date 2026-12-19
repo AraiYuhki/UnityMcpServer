@@ -97,7 +97,7 @@ namespace UnityMcp.Tools.Scene
                 case SerializedPropertyType.ObjectReference:
                     return GetObjectReferenceValue(prop);
                 case SerializedPropertyType.LayerMask:
-                    return LayerMask.LayerToName(prop.intValue);
+                    return LayerMaskParser.Format(prop.intValue);
                 case SerializedPropertyType.Vector2: return prop.vector2Value.ToString();
                 case SerializedPropertyType.Vector3: return prop.vector3Value.ToString();
                 case SerializedPropertyType.Vector4: return prop.vector4Value.ToString();
