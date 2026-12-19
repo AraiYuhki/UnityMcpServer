@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-19
+
 ### Added
 - `verify_changes` / `get_verification_result`: コンパイル、テスト、Consoleエラーの確認をまとめて実行し、判定を返す
 - `execute_csharp`: EditorでC#を実行する。メニュー `Tools/Allow MCP C# Execution` で許可した場合のみ有効
