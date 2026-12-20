@@ -10,8 +10,9 @@ Unity Editor の中で動く [MCP](https://modelcontextprotocol.io/)（Model Con
 - **検証が1回の呼び出しで済む** — `verify_changes` が更新、コンパイル、テスト、Console エラーの収集をまとめて実行し、判定を返します。成功は `passed` だけです
 - **古い結果や見落としを防ぐ** — コンパイル結果には状態が付き、ログはドメインリロードをまたいで残り、打ち切られたテストはエラーとして返します
 - **モーダルダイアログを出さない** — 「シーンを保存しますか」が出る操作は、Editor を止めずに理由を返して拒否します
+- **Editor 上で組み立てる** — 実行時にオブジェクトを作るスクリプトではなく、`build_objects` でシーンやプレハブを直接組み立てます。単純なスプライト、マテリアル、ProBuilder のモデルも作れます
 - **ゲームを操作できる** — PlayMode の開始、コマ送り、クリック、ドラッグ、文字入力、スクリーンショット
-- **既定で安全寄り** — Bearer トークン必須、ブラウザと非ループバックからの要求は拒否、`overwrite: true` なしでは既存ファイルを上書きしない、C# 実行は許可するまで無効
+- **既定で安全寄り** — Bearer トークン必須、ブラウザと非ループバックからの要求は拒否、`overwrite: true` なしでは既存ファイルを上書きしない、C# とメニューの実行は許可するまで無効
 - **応答が短い** — `sinceToken` でログの差分だけを読め、スタックトレースは指定時のみ返します
 - **拡張できる** — 属性1つで自作ツールを追加できます
 
@@ -19,7 +20,7 @@ Unity Editor の中で動く [MCP](https://modelcontextprotocol.io/)（Model Con
 
 - Unity 6000.0 以上（動作確認: 6000.0.85f2 / 6000.6 / 6000.7）
 - `com.unity.nuget.newtonsoft-json` 3.2.1 以上（自動で導入されます）
-- 任意: `com.unity.inputsystem`（`simulate_keyboard` / `simulate_mouse`）、`com.unity.ugui`（`simulate_ui_*`）
+- 任意: `com.unity.inputsystem`（`simulate_keyboard` / `simulate_mouse`）、`com.unity.ugui`（`simulate_ui_*` と `build_objects` の UI）、`com.unity.probuilder` 5.0 以上（ProBuilder の形状）
 
 ## クイックスタート
 
@@ -34,13 +35,14 @@ https://github.com/AraiYuhki/UnityMcpServer.git?path=Packages/jp.xeon.unity-mcp-
 **2. 接続。**
 
 - **Claude Code**: `claude` CLI が PATH にあれば、Editor が起動時に local スコープへ自動登録します。Claude Code で `/mcp` から接続してください
+- **Cursor、Codex、Gemini CLI、Antigravity CLI、Devin**: `Tools` > `Setup MCP Client` を選ぶと、プロジェクト単位の設定ファイルを作成し、ポートが変われば更新します。トークンを含むため `.git/info/exclude` に追加します（git で追跡中のファイルには書きません）。クライアントは Unity プロジェクトのフォルダで開いてください。Codex は信頼済みのプロジェクトでのみ読み込みます
 - **その他のクライアント**: `Tools` > `Copy MCP Client Config` の JSON をクライアントに設定します。トークンを含むため、コミットしないでください
 
 **3. 使ってみる。** エージェントに *「コンパイルエラーを直して、verify_changes で確認して」* のように依頼します。
 
 ## 組み込みツール
 
-全57ツールです。
+全66ツールです。
 
 | 分類 | ツール名 | 説明 |
 |------|---------|------|
@@ -56,27 +58,83 @@ https://github.com/AraiYuhki/UnityMcpServer.git?path=Packages/jp.xeon.unity-mcp-
 | シーン | `get_scene_hierarchy` / `get_component_info` / `get_canvas_info` | 階層・コンポーネント・Canvas の情報 |
 | シーン | `create_gameobject` / `delete_gameobject` / `duplicate_gameobject` / `move_gameobject` | GameObject の作成・削除・複製・移動 |
 | シーン | `add_component` / `remove_component` / `set_component_property` / `set_rect_transform` | コンポーネントの追加・削除・値の設定 |
+| シーン | `build_objects` | シーンやプレハブの中に、複数のオブジェクトを1回で作成・変更（後述） |
 | シーン | `raycast` / `bake_navmesh` / `take_screenshot` | レイキャスト、NavMesh のベイク、画面の撮影 |
 | Prefab | `create_prefab` / `get_prefab_hierarchy` / `get_prefab_component_info` / `set_prefab_component_property` | Prefab の作成・参照・編集 |
 | アセット | `get_asset_list` / `find_missing_references` | アセット一覧、Missing Reference の検索 |
 | アセット | `create_script` / `read_script` | C# スクリプトの作成・読み取り |
+| アセット | `create_sprite` / `create_material` | 単純なスプライトの作成、レンダーパイプラインに合ったマテリアルの作成 |
 | アセット | `create_asset` / `move_asset` / `delete_asset` / `import_asset` | アセットの作成・移動・削除・再インポート |
 | マテリアル | `get_material_properties` / `set_material_property` | マテリアルの参照・編集 |
 | アニメーション | `get_animator_parameters` / `get_animation_clips` | Animator のパラメータ・クリップ |
 | PlayMode | `enter_play_mode` / `exit_play_mode` / `get_play_mode_state` / `step_frames` | PlayMode の操作 |
+| PlayMode | `set_time_control` | 一時停止と時間の倍率の変更。停止中は `step_frames` で1フレームずつ進められる |
+| 実行時 | `get_runtime_value` | 非シリアライズや private を含むフィールド・プロパティの読み取り |
+| 実行時 | `wait_for` | オブジェクト・値・UI の文字列・ログが条件を満たすまで待つ。時間切れは `met: false` |
+| Editor | `execute_menu_item` | Editor のメニューを実行（既定は無効。`Tools > Allow MCP Menu Execution`） |
 | 入力 | `simulate_keyboard` / `simulate_mouse` | キーボード・マウス入力（Input System）。*Play Mode Input Behavior* の設定によっては Game View のフォーカスが必要 |
-| 入力 | `simulate_ui_click` / `simulate_ui_drag` / `simulate_ui_text_input` | uGUI の操作 |
+| 入力 | `simulate_ui_click` / `simulate_ui_drag` / `simulate_ui_text_input` | uGUI と UI Toolkit の操作。UI Toolkit の要素は `get_canvas_info` で一覧でき、`element` で指定 |
+| 自動テスト | `get_interactables` | 画面で操作できる要素の一覧（uGUI / UI Toolkit / ワールド上のクリック対象）。押せない要素は理由付き |
+| 自動テスト | `run_scenario` | 手順をまとめて実行し、最初の失敗で止めて画面を保存。ファイルに保存して回帰テストにできる |
+| 自動テスト | `run_monkey_test` | ランダムに操作して Console のエラーを探し、再現用のシナリオを保存 |
+| 入力 | `simulate_gamepad` / `simulate_touch` / `simulate_ui_gesture` | ゲームパッド、タップ・スワイプ・ピンチ、ホバー・ダブルクリック・ホイール |
 | 編集 | `undo` / `redo` | 元に戻す・やり直し |
 | ビルド | `get_build_settings` / `build_project` | ビルド設定の取得・ビルド |
 
 シーン上のオブジェクトを指す引数には、階層パス（`Canvas/Panel/Button`）か `#<instanceId>` を指定できます。ID は `get_scene_hierarchy` や `create_gameobject` の結果に含まれます。
 
+## シーンとプレハブの組み立て
+
+AI エージェントは、オブジェクトを実行時に作るスクリプトを書きがちです。このサーバーは Editor で配置するようクライアントに伝え（MCP の `instructions`）、そのためのツールを用意しています。
+
+- `build_objects` は、開いているシーンやプレハブアセットの中に、複数のオブジェクトを1回で作成・変更・削除します。子の入れ子、プリミティブ、ライト、カメラ、スプライト、uGUI（TextMeshPro のリソースがあれば TextMeshPro）、プレハブのインスタンス、ProBuilder の形状と、コンポーネントとその値を指定できます。参照は階層パスかアセットのパスで指定でき、同じ呼び出しで作るオブジェクトも指定できます。途中で失敗した場合は何も変更しません
+- `create_sprite` は単純なスプライト（角丸の四角形、楕円、多角形、星。グラデーションと枠線付き）を作ります。四角形には UI 用の9スライスの境界を設定します
+- `create_material` は、使っているレンダーパイプラインの Lit シェーダーでマテリアルを作ります
+
+```json
+{
+  "target": "Assets/Prefabs/Enemy.prefab",
+  "objects": [
+    { "name": "Enemy", "kind": "Capsule", "material": "Assets/Materials/Enemy.mat",
+      "components": [{ "type": "Rigidbody", "properties": { "mass": 2 } }],
+      "children": [{ "name": "Horn", "kind": "ProBuilder", "shape": { "type": "Cone", "radius": 0.2, "height": 0.5 }, "position": { "y": 1.1 } }] }
+  ]
+}
+```
+
+既存のプレハブを変更するときは同じ `target` を渡し、`path` で対象を指定します（ルートは `""`）。シーンでは `"save": true` で保存まで行います。ProBuilder の形状は Cube、Prism、Stair、CurvedStair、Cylinder、Cone、Pipe、Plane、Door、Arch、Sphere、Torus、Polygon（`{x, z}` の点で描いた床の形を `height` だけ押し出す）です。
+
+## 自動テスト（シナリオ・モンキー）
+
+どちらも Play Mode に入ってから使います。
+
+1. `get_interactables` で、今の画面で操作できる要素を確認する
+2. `run_scenario` に手順を渡す。確認は `wait_for` の手順で書き、`savePath` で保存する
+
+```json
+{
+  "savePath": "McpScenarios/start.json",
+  "scene": "Assets/Scenes/Title.unity",
+  "steps": [
+    { "tool": "simulate_ui_click", "args": { "gameObjectPath": "Canvas/Start" } },
+    { "tool": "wait_for", "args": { "gameObjectPath": "Canvas/Menu" } }
+  ]
+}
+```
+
+保存したシナリオは `run_scenario` の `path` にファイルかフォルダを渡すと再実行できます。
+
+`run_monkey_test` はエラーを見つけると、それまでの操作を `McpScenarios/monkey/` に保存します。そのまま `run_scenario` で再現を試せます。ゲームが乱数や実時間に依存する場合は、同じ結果にならないことがあります。
+
+- 既定では、名前に quit / exit / logout / delete / purchase / buy を含む要素は押しません（`exclude` で変更）。課金や通信を行う画面では、対象を `include` で絞ってください
+- UI Toolkit の独自要素にコールバックを登録しただけのものは、一覧に含まれません
+
 ## 設定
 
 Project ウィンドウで `Create` > `MCPServerSetting` を選び、設定アセットを作成します。
 
-- **ポート**: アセットで指定します。複数の Editor で競合する場合は `Tools` > `Randomize MCP Server Port` を使います。プロジェクトの `.mcp.json` にある `unity-mcp` の URL も更新されるため、実行後はクライアントを再接続してください
-- **Disabled Tools**: ツール名か分類名（`verify` `test` `compile` `console` `scene` `prefab` `asset` `material` `animation` `playmode` `input` `edit` `build` `status` `code`、自作ツールは `custom`）。指定したツールは一覧から除かれ、呼び出しも拒否されます
+- **ポート**: アセットで指定します。使用中の場合（2つ目の Editor など）は、そのセッションだけ空きポートに切り替え、クライアントの登録も更新します。固定の別ポートにするには `Tools` > `Randomize MCP Server Port` を使います。プロジェクトの `.mcp.json` にある `unity-mcp` の URL も更新されるため、実行後はクライアントを再接続してください
+- **Disabled Tools**: ツール名か分類名（`verify` `test` `compile` `console` `scene` `prefab` `asset` `material` `animation` `playmode` `runtime` `input` `automation` `edit` `menu` `build` `status` `code`、自作ツールは `custom`）。指定したツールは一覧から除かれ、呼び出しも拒否されます
 
 サーバーの再起動は `Tools` > `Restart MCP Server` です。
 
@@ -121,7 +179,7 @@ public class MyCustomTool : IMcpTool
 
 ## 開発者向け
 
-パッケージの EditMode テストを、複数の Unity バージョンで実行できます（Windows / PowerShell 7）。
+パッケージの EditMode / PlayMode テストを、複数の Unity バージョンで実行できます（Windows / PowerShell 7）。
 
 ```powershell
 ./tools/Test-UnityVersions.ps1                               # 6000.0 / 6000.6 / 6000.7

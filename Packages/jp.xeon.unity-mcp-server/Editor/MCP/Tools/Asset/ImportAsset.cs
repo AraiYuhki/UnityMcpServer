@@ -13,14 +13,12 @@ namespace UnityMcp.Tools.Asset
         public string Name => "import_asset";
 
         public string Description =>
-            "Force re-import an asset or refresh the entire asset database. " +
-            "Useful after modifying assets externally or to ensure the asset database is up to date. " +
-            "Specify assetPath to reimport a single asset, or set refreshAll to true to refresh everything.";
+            "Reimport one asset, or refresh all. To check compile results use 'compile_and_wait'.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"assetPath\":{\"type\":\"string\",\"description\":\"Specific asset path to reimport (e.g. 'Assets/Textures/Icon.png')\"}," +
-            "\"refreshAll\":{\"type\":\"boolean\",\"description\":\"If true, refresh the entire asset database instead of a single asset. Default: false\",\"default\":false}" +
+            "\"assetPath\":{\"type\":\"string\",\"description\":\"Asset to reimport\"}," +
+            "\"refreshAll\":{\"type\":\"boolean\",\"description\":\"Refresh the whole database\",\"default\":false}" +
             "},\"required\":[]}";
 
         public Task<object> Execute(string args)

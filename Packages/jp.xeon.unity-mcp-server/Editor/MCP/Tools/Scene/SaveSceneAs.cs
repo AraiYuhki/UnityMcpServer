@@ -17,13 +17,11 @@ namespace UnityMcp.Tools.Scene
         public string Name => "save_scene_as";
 
         public string Description =>
-            "Save the active scene to the specified asset path without showing any dialog. " +
-            "Use this for a scene that has never been saved, or to save a copy under a new path. " +
-            "The path must start with 'Assets/' and end with '.unity'.";
+            "Save the active scene to a new path.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"scenePath\":{\"type\":\"string\",\"description\":\"Destination asset path (e.g. 'Assets/Scenes/Main.unity')\"}" +
+            "\"scenePath\":{\"type\":\"string\",\"description\":\"'Assets/....unity'\"}" +
             "},\"required\":[\"scenePath\"]}";
 
         public Task<object> Execute(string args)

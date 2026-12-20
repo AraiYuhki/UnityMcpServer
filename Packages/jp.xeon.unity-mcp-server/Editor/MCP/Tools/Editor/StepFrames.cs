@@ -20,15 +20,12 @@ namespace UnityMcp.Tools.Editor
         public string Name => "step_frames";
 
         public string Description =>
-            "Advance Play Mode by a given number of frames (PlayMode only). " +
-            "Drives the player loop explicitly, so frames advance even when the Unity Editor window is not " +
-            "focused. Call this before take_screenshot or before reading runtime state to make sure the game " +
-            "actually progressed. The result reports the elapsed frames and any new console errors.";
+            "Advance Play Mode by N frames, even when unfocused.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"count\":{\"type\":\"integer\",\"description\":\"Number of frames to advance (default: 1, max: 600)\",\"default\":1}," +
-            "\"failOnNewError\":{\"type\":\"boolean\",\"description\":\"Fail the call if new console errors appear while stepping (default: false)\",\"default\":false}" +
+            "\"count\":{\"type\":\"integer\",\"description\":\"Frames (max: 600)\",\"default\":1}," +
+            "\"failOnNewError\":{\"type\":\"boolean\",\"description\":\"Fail on new console errors\",\"default\":false}" +
             "},\"required\":[]}";
 
         public async Task<object> Execute(string args)

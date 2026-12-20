@@ -15,15 +15,13 @@ namespace UnityMcp.Tools.Asset
         public string Name => "create_asset";
 
         public string Description =>
-            "Create a new ScriptableObject asset in the Unity project. " +
-            "Specify the ScriptableObject type name and the save path. " +
-            "The type must be a class that derives from ScriptableObject and be available in loaded assemblies.";
+            "Create a ScriptableObject asset.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"typeName\":{\"type\":\"string\",\"description\":\"ScriptableObject type name (e.g. 'MyDataAsset')\"}," +
-            "\"savePath\":{\"type\":\"string\",\"description\":\"Asset path to save (e.g. 'Assets/Data/MyData.asset')\"}," +
-            "\"overwrite\":{\"type\":\"boolean\",\"description\":\"Replace the asset if it already exists (default: false)\",\"default\":false}" +
+            "\"typeName\":{\"type\":\"string\",\"description\":\"ScriptableObject type\"}," +
+            "\"savePath\":{\"type\":\"string\",\"description\":\"'Assets/....asset'\"}," +
+            "\"overwrite\":{\"type\":\"boolean\",\"description\":\"Replace an existing asset\",\"default\":false}" +
             "},\"required\":[\"typeName\",\"savePath\"]}";
 
         public Task<object> Execute(string args)

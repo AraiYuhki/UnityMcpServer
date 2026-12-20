@@ -8,6 +8,10 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityMcp.Tools.Editor;
 
+#if MCP_UITOOLKIT
+using UnityMcp.Tools.UiToolkit;
+#endif
+
 namespace UnityMcp.Tools.InputSimulation
 {
     /// <summary>
@@ -22,20 +26,16 @@ namespace UnityMcp.Tools.InputSimulation
         public string Name => "simulate_ui_drag";
 
         public string Description =>
-            "Drag a uGUI element by firing pointer down / begin-drag / drag / end-drag / drop / up events " +
-            "via ExecuteEvents (PlayMode only). Use this for sliders, scroll views and drag-and-drop, which " +
-            "a single click cannot exercise. " +
-            "The drag starts at the element's screen position (or 'from' if given) and moves to 'to' in " +
-            "'steps' increments, advancing the player loop between steps so the UI can react. " +
-            "Screen positions are in pixels with the bottom-left as origin.";
+            "Play Mode: drag a uGUI or UI Toolkit element (sliders, scroll views, drag-and-drop).";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Slider/Handle') Also accepts '#<instanceId>'.\"}," +
-            "\"to\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Destination screen position in pixels.\"}," +
-            "\"from\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Start screen position in pixels. Defaults to the element's own position.\"}," +
-            "\"steps\":{\"type\":\"integer\",\"description\":\"Number of intermediate drag events (default: 10, max: 120)\",\"default\":10}," +
-            "\"button\":{\"type\":\"string\",\"enum\":[\"left\",\"right\",\"middle\"],\"description\":\"Pointer button to report. Default: left.\"}" +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path or '#<instanceId>'.\"}," +
+            "\"element\":{\"type\":\"string\",\"description\":\"UI Toolkit element (name or index path) in the UIDocument at gameObjectPath\"}," +
+            "\"to\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Screen pixels from bottom-left\"}," +
+            "\"from\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Defaults to the element\"}," +
+            "\"steps\":{\"type\":\"integer\",\"description\":\"Drag events (max: 120)\",\"default\":10}," +
+            "\"button\":{\"type\":\"string\",\"enum\":[\"left\",\"right\",\"middle\"],\"description\":\"(default: left)\"}" +
             "},\"required\":[\"gameObjectPath\",\"to\"]}";
 
         public async Task<object> Execute(string args)
@@ -49,6 +49,12 @@ namespace UnityMcp.Tools.InputSimulation
             RequireDestination(parameters);
 
             var target = UiSimulationUtility.RequireGameObject(parameters.GameObjectPath);
+#if MCP_UITOOLKIT
+            if (!string.IsNullOrEmpty(parameters.Element))
+            {
+                return await DragElement(parameters, target);
+            }
+#endif
             var from = ResolveStart(parameters, target);
             var to = ParseVector2(parameters.To);
             var steps = ResolveSteps(parameters.Steps);
@@ -57,6 +63,18 @@ namespace UnityMcp.Tools.InputSimulation
 
             return BuildResult(parameters, from, to, steps);
         }
+
+#if MCP_UITOOLKIT
+        private static async Task<SimulateUiDragResult> DragElement(SimulateUiDragArgs parameters, GameObject target)
+        {
+            var element = UiToolkitElements.Require(target, parameters.Element);
+            var button = (int)UiSimulationUtility.ParseButton(parameters.Button);
+            var from = parameters.From == null ? (Vector2?)null : ParseVector2(parameters.From);
+            var steps = ResolveSteps(parameters.Steps);
+            var moved = await UiToolkitInput.Drag(element, from, ParseVector2(parameters.To), steps, button);
+            return BuildResult(parameters, moved.From, moved.To, steps);
+        }
+#endif
 
         private static async Task Drag(
             GameObject target,
@@ -172,6 +190,9 @@ namespace UnityMcp.Tools.InputSimulation
 
     internal class SimulateUiDragArgs
     {
+        [JsonProperty("element")]
+        public string Element { get; set; }
+
         [JsonProperty("gameObjectPath")]
         public string GameObjectPath { get; set; } = string.Empty;
 

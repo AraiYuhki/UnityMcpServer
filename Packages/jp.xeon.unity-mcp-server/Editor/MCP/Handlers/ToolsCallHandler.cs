@@ -23,7 +23,7 @@ namespace UnityMcp.Handlers
             if (!ToolAvailability.IsEnabled(toolName))
             {
                 var disabled = CallToolResult.ErrorText($"Tool '{toolName}' is disabled. The user can change this in MCPServerSetting " +
-                    "(execute_csharp: menu 'Tools/Allow MCP C# Execution').");
+                    "(execute_csharp / execute_menu_item: menus under 'Tools/Allow MCP ...').");
                 return JsonRpcResponse.Success(request.Id, disabled);
             }
 

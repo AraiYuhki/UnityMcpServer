@@ -12,12 +12,10 @@ namespace UnityMcp.Tools.Editor
         public string Name => "redo";
 
         public string Description =>
-            "Redo the last undone operation in the Unity Editor. " +
-            "Equivalent to Ctrl+Shift+Z. " +
-            "Supports multiple steps by specifying count.";
+            "Redo.";
 
         public string InputSchema =>
-            "{\"type\":\"object\",\"properties\":{\"count\":{\"type\":\"integer\",\"description\":\"Number of redo steps (default: 1)\",\"default\":1}},\"required\":[]}";
+            "{\"type\":\"object\",\"properties\":{\"count\":{\"type\":\"integer\",\"description\":\"Steps (default: 1)\",\"default\":1}},\"required\":[]}";
 
         public Task<object> Execute(string args)
         {

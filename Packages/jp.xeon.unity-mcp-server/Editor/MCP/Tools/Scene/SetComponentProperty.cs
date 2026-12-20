@@ -16,17 +16,14 @@ namespace UnityMcp.Tools.Scene
         public string Name => "set_component_property";
 
         public string Description =>
-            "Set a serialized property value on a component attached to a GameObject in the current scene. " +
-            "Specify the GameObject by hierarchy path, the component by type name, and the property by its propertyPath. " +
-            "Use get_component_info first to find the correct propertyPath. " +
-            "Supports int, float, bool, string, enum (by name), Vector2, Vector3, Color, ObjectReference (by asset path), and LayerMask (layer name, array of names, 'Nothing', 'Everything' or an integer bitmask).";
+            "Set a serialized property of a component. Get propertyPath from get_component_info. Supports primitives, enum names, vectors, Color, asset paths, and LayerMask (name, names, 'Nothing', 'Everything' or bitmask).";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Button') Also accepts '#<instanceId>'.\"}," +
-            "\"componentType\":{\"type\":\"string\",\"description\":\"Component type name (e.g. 'Transform', 'MeshRenderer')\"}," +
-            "\"propertyPath\":{\"type\":\"string\",\"description\":\"SerializedProperty path (e.g. 'm_LocalPosition', 'm_Enabled'). Use get_component_info to find valid paths.\"}," +
-            "\"value\":{\"description\":\"Value to set. Type depends on the property: number, string, boolean, or object (e.g. {\\\"x\\\":1,\\\"y\\\":2,\\\"z\\\":3} for Vector3).\"}" +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path or '#<instanceId>'.\"}," +
+            "\"componentType\":{\"type\":\"string\",\"description\":\"e.g. 'Transform'\"}," +
+            "\"propertyPath\":{\"type\":\"string\",\"description\":\"e.g. 'm_LocalPosition'\"}," +
+            "\"value\":{\"description\":\"Matches the property type, e.g. {\\\"x\\\":1,\\\"y\\\":2,\\\"z\\\":3}\"}" +
             "},\"required\":[\"gameObjectPath\",\"componentType\",\"propertyPath\",\"value\"]}";
 
         public Task<object> Execute(string args)

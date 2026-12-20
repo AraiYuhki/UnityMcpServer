@@ -15,18 +15,13 @@ namespace UnityMcp.Tools.Editor
         public string Name => "enter_play_mode";
 
         public string Description =>
-            "Enter Play Mode in the Unity Editor. " +
-            "The editor will start running the game. " +
-            "Refuses to start when a scene has unsaved changes (which would pop a modal dialog MCP cannot " +
-            "dismiss) or when compilation is unsettled or failing; pass autoSave/discard or force to override. " +
-            "The result summarises console errors recorded since the previous checkpoint. " +
-            "Note that some operations are not available during Play Mode.";
+            "Enter Play Mode. Refuses with unsaved scenes or failing/unsettled compilation. Reports new console errors.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"autoSave\":{\"type\":\"boolean\",\"description\":\"Save modified scenes before entering instead of refusing (default: false)\",\"default\":false}," +
-            "\"discard\":{\"type\":\"boolean\",\"description\":\"Discard unsaved scene changes before entering instead of refusing (default: false)\",\"default\":false}," +
-            "\"force\":{\"type\":\"boolean\",\"description\":\"Bypass the compile gate and enter even when compilation is unsettled (default: false)\",\"default\":false}" +
+            "\"autoSave\":{\"type\":\"boolean\",\"description\":\"Save changes first\",\"default\":false}," +
+            "\"discard\":{\"type\":\"boolean\",\"description\":\"Discard changes first\",\"default\":false}," +
+            "\"force\":{\"type\":\"boolean\",\"description\":\"Skip the compile check\",\"default\":false}" +
             "},\"required\":[]}";
 
         public Task<object> Execute(string args)

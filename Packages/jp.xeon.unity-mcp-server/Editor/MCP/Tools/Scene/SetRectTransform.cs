@@ -17,20 +17,18 @@ namespace UnityMcp.Tools.Scene
         public string Name => "set_rect_transform";
 
         public string Description =>
-            "Set RectTransform properties on a UI GameObject. " +
-            "Use get_canvas_info to see current values first. " +
-            "All properties are optional - only specified properties will be changed.";
+            "Set only the given RectTransform properties.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Button') Also accepts '#<instanceId>'.\"}," +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path or '#<instanceId>'.\"}," +
             "\"anchoredPosition\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Anchored position (x, y)\"}," +
             "\"sizeDelta\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Size delta (width, height)\"}," +
             "\"anchorMin\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Anchor min (x, y)\"}," +
             "\"anchorMax\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Anchor max (x, y)\"}," +
             "\"pivot\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Pivot (x, y)\"}," +
             "\"localScale\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"},\"z\":{\"type\":\"number\"}},\"description\":\"Local scale (x, y, z)\"}," +
-            "\"localRotation\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"},\"z\":{\"type\":\"number\"}},\"description\":\"Local rotation in euler angles (x, y, z)\"}" +
+            "\"localRotation\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"},\"z\":{\"type\":\"number\"}},\"description\":\"Euler angles\"}" +
             "},\"required\":[\"gameObjectPath\"]}";
 
         public Task<object> Execute(string args)

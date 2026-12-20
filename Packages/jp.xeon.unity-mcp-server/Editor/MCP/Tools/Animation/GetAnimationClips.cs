@@ -17,15 +17,12 @@ namespace UnityMcp.Tools.Animation
         public string Name => "get_animation_clips";
 
         public string Description =>
-            "Get all animation clips in an Animator Controller or on a specific GameObject. " +
-            "Returns clip names, lengths, loop settings, and event counts. " +
-            "Specify by asset path (.controller or .anim) or by scene GameObject path with an Animator component. " +
-            "Use get_scene_hierarchy or get_asset_list to find the correct path first.";
+            "Animation clips with length, loop and event count.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path to a GameObject with an Animator component (e.g. 'Character/Model') Also accepts '#<instanceId>'.\"}," +
-            "\"assetPath\":{\"type\":\"string\",\"description\":\"Direct asset path to a .controller or .anim file (e.g. 'Assets/Animations/Run.anim')\"}" +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Object with Animator: path or '#<instanceId>'\"}," +
+            "\"assetPath\":{\"type\":\"string\",\"description\":\"Or a '.controller'/'.anim' path\"}" +
             "}}";
 
         public Task<object> Execute(string args)

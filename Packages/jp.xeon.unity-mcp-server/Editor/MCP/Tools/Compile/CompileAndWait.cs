@@ -20,18 +20,14 @@ namespace UnityMcp.Tools.Compile
         public string Name => "compile_and_wait";
 
         public string Description =>
-            "Refresh the asset database and wait until script compilation has finished, then return the settled " +
-            "compile errors and warnings. Use this instead of 'import_asset' + 'get_compile_errors', which can " +
-            "return the previous (stale) result. Also reports console errors that appeared during the operation. " +
-            "If compilation succeeds a domain reload may drop the HTTP response; simply call this tool again - " +
-            "it is idempotent and will return the settled result immediately.";
+            "Refresh assets, wait for compilation and return the settled errors and new console errors. If a domain reload drops the response, call again.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"timeoutSeconds\":{\"type\":\"integer\",\"description\":\"Maximum seconds to wait for compilation (default: 120, max: 600)\",\"default\":120}," +
-            "\"refresh\":{\"type\":\"boolean\",\"description\":\"Refresh the asset database before waiting (default: true)\",\"default\":true}," +
-            "\"force\":{\"type\":\"boolean\",\"description\":\"Force a full script recompilation even when nothing changed (default: false)\",\"default\":false}," +
-            "\"includeWarnings\":{\"type\":\"boolean\",\"description\":\"Include warnings in addition to errors (default: true)\",\"default\":true}" +
+            "\"timeoutSeconds\":{\"type\":\"integer\",\"description\":\"Max wait (max: 600)\",\"default\":120}," +
+            "\"refresh\":{\"type\":\"boolean\",\"description\":\"Refresh assets first (default: true)\",\"default\":true}," +
+            "\"force\":{\"type\":\"boolean\",\"description\":\"Recompile even if unchanged\",\"default\":false}," +
+            "\"includeWarnings\":{\"type\":\"boolean\",\"description\":\"Include warnings (default: true)\",\"default\":true}" +
             "},\"required\":[]}";
 
         public async Task<object> Execute(string args)

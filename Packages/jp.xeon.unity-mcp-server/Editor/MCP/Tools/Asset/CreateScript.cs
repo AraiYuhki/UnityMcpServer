@@ -15,19 +15,16 @@ namespace UnityMcp.Tools.Asset
         public string Name => "create_script";
 
         public string Description =>
-            "Create a new C# script file in the Unity project. " +
-            "Supports creating MonoBehaviour, ScriptableObject, or plain C# class scripts. " +
-            "If content is provided, it will be written directly. " +
-            "An existing file is never replaced unless overwrite is true. " +
-            "Otherwise, a template will be generated based on the scriptType.";
+            "Create a C# script from content or a template. Never overwrites unless overwrite=true. " +
+            "Use scripts for behaviour; place objects with build_objects instead of spawning them in code.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"assetPath\":{\"type\":\"string\",\"description\":\"Asset path for the new script (e.g. 'Assets/Scripts/Player/PlayerController.cs')\"}," +
-            "\"scriptType\":{\"type\":\"string\",\"enum\":[\"MonoBehaviour\",\"ScriptableObject\",\"PlainClass\",\"Interface\",\"Enum\",\"StaticClass\"],\"description\":\"Type of script template to generate (default: 'MonoBehaviour'). Ignored if content is provided.\",\"default\":\"MonoBehaviour\"}," +
-            "\"namespaceName\":{\"type\":\"string\",\"description\":\"Namespace to wrap the class in. Ignored if content is provided.\"}," +
-            "\"content\":{\"type\":\"string\",\"description\":\"Full script content. If provided, scriptType and namespaceName are ignored.\"}," +
-            "\"overwrite\":{\"type\":\"boolean\",\"description\":\"Replace the file if it already exists (default: false)\",\"default\":false}" +
+            "\"assetPath\":{\"type\":\"string\",\"description\":\"'Assets/....cs'\"}," +
+            "\"scriptType\":{\"type\":\"string\",\"enum\":[\"MonoBehaviour\",\"ScriptableObject\",\"PlainClass\",\"Interface\",\"Enum\",\"StaticClass\"],\"description\":\"Template; ignored with content\",\"default\":\"MonoBehaviour\"}," +
+            "\"namespaceName\":{\"type\":\"string\",\"description\":\"Ignored with content\"}," +
+            "\"content\":{\"type\":\"string\",\"description\":\"Full source\"}," +
+            "\"overwrite\":{\"type\":\"boolean\",\"description\":\"Replace an existing file\",\"default\":false}" +
             "},\"required\":[\"assetPath\"]}";
 
         public Task<object> Execute(string args)

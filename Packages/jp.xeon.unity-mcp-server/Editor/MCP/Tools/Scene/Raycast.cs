@@ -14,16 +14,14 @@ namespace UnityMcp.Tools.Scene
         public string Name => "raycast";
 
         public string Description =>
-            "Perform a physics raycast in the scene. " +
-            "Specify origin and direction as Vector3, with optional max distance and layer mask. " +
-            "Returns hit information including point, normal, distance, and the hit GameObject.";
+            "Physics raycast in the scene.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"origin\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"},\"z\":{\"type\":\"number\"}},\"required\":[\"x\",\"y\",\"z\"],\"description\":\"Ray origin position as {x, y, z}\"}," +
-            "\"direction\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"},\"z\":{\"type\":\"number\"}},\"required\":[\"x\",\"y\",\"z\"],\"description\":\"Ray direction as {x, y, z}\"}," +
-            "\"maxDistance\":{\"type\":\"number\",\"description\":\"Maximum raycast distance (default: 1000)\"}," +
-            "\"layerMask\":{\"type\":\"integer\",\"description\":\"Layer mask for filtering (default: -1 for all layers)\"}" +
+            "\"origin\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"},\"z\":{\"type\":\"number\"}},\"required\":[\"x\",\"y\",\"z\"],\"description\":\"{x, y, z}\"}," +
+            "\"direction\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"},\"z\":{\"type\":\"number\"}},\"required\":[\"x\",\"y\",\"z\"],\"description\":\"{x, y, z}\"}," +
+            "\"maxDistance\":{\"type\":\"number\",\"description\":\"(default: 1000)\"}," +
+            "\"layerMask\":{\"type\":\"integer\",\"description\":\"-1 for all (default)\"}" +
             "},\"required\":[\"origin\",\"direction\"]}";
 
         public Task<object> Execute(string args)

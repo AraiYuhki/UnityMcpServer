@@ -12,6 +12,20 @@ namespace UnityMcp.Tools
     {
         public static void Apply(SerializedProperty prop, JToken valueToken)
         {
+            Apply(prop, valueToken, GameObjectLocator.Find);
+        }
+
+        /// <summary>
+        /// 参照フィールドに階層パスを渡したときは findObject で探す
+        /// </summary>
+        public static void Apply(SerializedProperty prop, JToken valueToken, Func<string, GameObject> findObject)
+        {
+            if (prop.propertyType == SerializedPropertyType.ObjectReference)
+            {
+                ApplyObjectReference(prop, valueToken, findObject);
+                return;
+            }
+
             switch (prop.propertyType)
             {
                 case SerializedPropertyType.Integer:
@@ -43,9 +57,6 @@ namespace UnityMcp.Tools
                     break;
                 case SerializedPropertyType.Quaternion:
                     prop.quaternionValue = Quaternion.Euler(ParseVector3(valueToken));
-                    break;
-                case SerializedPropertyType.ObjectReference:
-                    ApplyObjectReference(prop, valueToken);
                     break;
                 case SerializedPropertyType.LayerMask:
                     prop.intValue = LayerMaskParser.Parse(valueToken);
@@ -143,22 +154,12 @@ namespace UnityMcp.Tools
                 "Color value must be an HTML string (e.g. '#FF0000') or object with 'r','g','b','a' fields.");
         }
 
-        private static void ApplyObjectReference(SerializedProperty prop, JToken valueToken)
+        private static void ApplyObjectReference(SerializedProperty prop, JToken valueToken, Func<string, GameObject> findObject)
         {
-            var assetPath = valueToken.Value<string>();
-            if (string.IsNullOrEmpty(assetPath) || assetPath == "null")
-            {
-                prop.objectReferenceValue = null;
-                return;
-            }
-
-            var asset = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(assetPath);
-            if (asset == null)
-            {
-                throw new InvalidOperationException($"Asset not found at path: '{assetPath}'");
-            }
-
-            prop.objectReferenceValue = asset;
+            var value = valueToken.Type == JTokenType.Null ? null : valueToken.Value<string>();
+            prop.objectReferenceValue = string.IsNullOrEmpty(value) || value == "null"
+                ? null
+                : ObjectReferenceResolver.Resolve(prop, value, findObject);
         }
     }
 }

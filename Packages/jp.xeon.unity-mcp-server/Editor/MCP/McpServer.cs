@@ -8,6 +8,7 @@ using Newtonsoft.Json;
 using UnityEditor;
 using UnityEngine;
 using UnityMcp.Auth;
+using UnityMcp.Auth.Clients;
 using UnityMcp.JsonRpc;
 using UnityMcp.Modern;
 using UnityMcp.Transport;
@@ -74,6 +75,8 @@ namespace UnityMcp
             EditorApplication.quitting -= Stop;
             AssemblyReloadEvents.beforeAssemblyReload -= StopForReload;
             Stop();
+            // 手動の再起動では、切り替えていたポートを忘れて設定のポートから試し直す
+            McpSessionPort.Forget();
             Start();
             EditorApplication.quitting += Stop;
             AssemblyReloadEvents.beforeAssemblyReload += StopForReload;
@@ -83,21 +86,26 @@ namespace UnityMcp
         {
             try
             {
-                var port = ResolvePort();
+                var configuredPort = ResolvePort();
                 authToken = McpAuthToken.LoadOrCreate();
 
                 RestoreSessions();
                 McpToolRouter.Initialize();
 
-                listener = new HttpListener();
-                listener.Prefixes.Add($"http://localhost:{port}/mcp/");
-                listener.Start();
+                var preferredPort = McpSessionPort.Resolve(configuredPort);
+                listener = McpListenerFactory.Start(preferredPort, out var port);
+                McpSessionPort.Remember(configuredPort, port);
+                if (port != configuredPort)
+                {
+                    Debug.LogWarning($"[MCP] Port {configuredPort} is in use (another Editor?). Using port {port} for this session.");
+                }
 
                 thread = new Thread(ListenLoop);
                 thread.IsBackground = true;
                 thread.Start();
                 listeningPort = port;
                 McpClientRegistrar.RegisterIfChanged();
+                McpClientConfigurator.SyncConfigured();
 
                 Debug.Log($"[MCP] Server started on http://localhost:{port}/mcp/");
             }

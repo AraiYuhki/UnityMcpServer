@@ -14,15 +14,12 @@ namespace UnityMcp.Tools.Scene
         public string Name => "get_component_info";
 
         public string Description =>
-            "Get detailed information about components attached to a specified GameObject. " +
-            "Specify the GameObject by its hierarchy path (e.g. 'Canvas/Panel/Button'). " +
-            "Returns serialized field values for each component. " +
-            "Use get_scene_hierarchy first to find the correct path.";
+            "Serialized field values of a GameObject's components.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Button') Also accepts '#<instanceId>'.\"}," +
-            "\"componentType\":{\"type\":\"string\",\"description\":\"Filter by component type name (e.g. 'Button'). If omitted, all components are returned.\"}" +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path or '#<instanceId>'.\"}," +
+            "\"componentType\":{\"type\":\"string\",\"description\":\"Only this component type\"}" +
             "},\"required\":[\"gameObjectPath\"]}";
 
         public Task<object> Execute(string args)

@@ -1,7 +1,7 @@
 #requires -Version 7
 <#
 .SYNOPSIS
-    複数のUnityバージョンで、パッケージの EditMode テストを順番に実行する。
+    複数のUnityバージョンで、パッケージの EditMode / PlayMode テストを順番に実行する。
 
 .DESCRIPTION
     tools/unity-test/manifest-<系列>.json がある系列ごとに使い捨てのプロジェクトを作り、batchmode でテストする。
@@ -75,9 +75,9 @@ function New-TestProject([string]$version) {
 }
 
 # テストを実行し、時間内に終わったかを返す
-function Invoke-UnityTest([string]$version, [string]$project, [string]$resultPath, [string]$logPath) {
+function Invoke-UnityTest([string]$version, [string]$project, [string]$platform, [string]$resultPath, [string]$logPath) {
     $startInfo = [Diagnostics.ProcessStartInfo]::new((Join-Path $HubEditorPath "$version/Editor/Unity.exe"))
-    $arguments = '-batchmode', '-projectPath', $project, '-runTests', '-testPlatform', 'EditMode',
+    $arguments = '-batchmode', '-projectPath', $project, '-runTests', '-testPlatform', $platform,
         '-testResults', $resultPath, '-logFile', $logPath
     foreach ($argument in $arguments) {
         $startInfo.ArgumentList.Add($argument)
@@ -122,18 +122,26 @@ function Read-TestResult([string]$version, [string]$resultPath, [string]$logPath
     return New-Result $version 'FAIL' $detail $failures
 }
 
-function Test-Version([string]$version) {
-    $project = New-TestProject $version
-    $resultPath = Join-Path $project 'results.xml'
-    $logPath = Join-Path $project 'editor.log'
+function Test-Platform([string]$version, [string]$project, [string]$platform) {
+    $resultPath = Join-Path $project "results-$platform.xml"
+    $logPath = Join-Path $project "editor-$platform.log"
     Remove-Item $resultPath, $logPath -ErrorAction SilentlyContinue
 
-    Write-Host "Unity $version でテストしています..."
-    if (-not (Invoke-UnityTest $version $project $resultPath $logPath)) {
-        return New-Result $version 'ERROR' "$TimeoutMinutes 分で終わらないため中止しました。ログ: $logPath"
+    Write-Host "Unity $version で $platform テストしています..."
+    if (-not (Invoke-UnityTest $version $project $platform $resultPath $logPath)) {
+        $result = New-Result $version 'ERROR' "$TimeoutMinutes 分で終わらないため中止しました。ログ: $logPath"
+    } else {
+        $result = Read-TestResult $version $resultPath $logPath
     }
 
-    return Read-TestResult $version $resultPath $logPath
+    return $result | Add-Member -NotePropertyName Platform -NotePropertyValue $platform -PassThru
+}
+
+function Test-Version([string]$version) {
+    $project = New-TestProject $version
+    foreach ($platform in 'EditMode', 'PlayMode') {
+        Test-Platform $version $project $platform
+    }
 }
 
 # 引用符なしの 6000.0 は数値として 6000 になり、-File 経由ではカンマ区切りが1つの文字列になるため揃える
@@ -156,9 +164,9 @@ $results = foreach ($target in $Versions | ForEach-Object { Resolve-Target $_ $i
     Test-Version $target.Version
 }
 
-$results | Format-Table Version, Status, Detail -AutoSize | Out-Host
+$results | Format-Table Version, Platform, Status, Detail -AutoSize | Out-Host
 foreach ($result in $results | Where-Object { $_.Messages }) {
-    Write-Host "--- $($result.Version)"
+    Write-Host "--- $($result.Version) $($result.Platform)"
     $result.Messages | ForEach-Object { Write-Host "  $_" }
 }
 

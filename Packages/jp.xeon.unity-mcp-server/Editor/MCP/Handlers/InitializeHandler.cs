@@ -19,6 +19,7 @@ namespace UnityMcp.Handlers
             {
                 ProtocolVersion = SupportedProtocolVersion,
                 ServerInfo = ServerIdentity.Create(),
+                Instructions = ServerIdentity.Instructions,
                 Capabilities = new ServerCapabilities
                 {
                     Tools = new ToolsCapability

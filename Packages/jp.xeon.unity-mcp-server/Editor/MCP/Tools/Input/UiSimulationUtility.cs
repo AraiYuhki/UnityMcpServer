@@ -1,8 +1,10 @@
 #if MCP_UGUI
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace UnityMcp.Tools.InputSimulation
 {
@@ -36,7 +38,50 @@ namespace UnityMcp.Tools.InputSimulation
         public static Vector2 ResolveScreenPosition(GameObject target)
         {
             var rectTransform = target.transform as RectTransform;
-            return rectTransform != null ? (Vector2)rectTransform.position : Vector2.zero;
+            if (rectTransform == null)
+            {
+                return Camera.main == null ? Vector2.zero : (Vector2)Camera.main.WorldToScreenPoint(target.transform.position);
+            }
+
+            // Screen Space - Camera と World Space の Canvas では、ワールド座標はスクリーン座標と一致しない
+            var canvas = target.GetComponentInParent<Canvas>();
+            var camera = canvas == null || canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay
+                ? null
+                : canvas.rootCanvas.worldCamera;
+            var center = rectTransform.TransformPoint(rectTransform.rect.center);
+            return RectTransformUtility.WorldToScreenPoint(camera, center);
+        }
+
+        /// <summary>
+        /// 実際のユーザーがこの要素を押せない理由を返す。押せるならnull。
+        /// </summary>
+        public static string FindObstacle(GameObject target, PointerEventData eventData)
+        {
+            if (!target.activeInHierarchy)
+            {
+                return "The target is inactive.";
+            }
+
+            var selectable = target.GetComponentInParent<Selectable>();
+            if (selectable != null && !selectable.IsInteractable())
+            {
+                return "The target is not interactable.";
+            }
+
+            if (EventSystem.current == null)
+            {
+                return "There is no EventSystem in the scene.";
+            }
+
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(eventData, hits);
+            if (hits.Count == 0)
+            {
+                return "No raycast hit at its position (raycastTarget, GraphicRaycaster, or off screen).";
+            }
+
+            var top = hits[0].gameObject.transform;
+            return top.IsChildOf(target.transform) ? null : $"It is covered by '{top.name}'.";
         }
 
         /// <summary>

@@ -13,13 +13,11 @@ namespace UnityMcp.Tools.Asset
         public string Name => "delete_asset";
 
         public string Description =>
-            "Delete an asset file from the Unity project. " +
-            "The asset is moved to the OS trash for safety, so it can be recovered if needed. " +
-            "Use get_asset_list to find asset paths.";
+            "Move an asset to the OS trash.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"assetPath\":{\"type\":\"string\",\"description\":\"Path to the asset to delete (e.g. 'Assets/Data/MyData.asset')\"}" +
+            "\"assetPath\":{\"type\":\"string\",\"description\":\"Asset path\"}" +
             "},\"required\":[\"assetPath\"]}";
 
         public Task<object> Execute(string args)

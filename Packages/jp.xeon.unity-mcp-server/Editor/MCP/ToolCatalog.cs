@@ -24,6 +24,9 @@ namespace UnityMcp
         static ToolCatalog()
         {
             Add("code", Effect.Destructive, "execute_csharp");
+            Add("menu", Effect.Destructive, "execute_menu_item");
+            Add("runtime", Effect.ReadOnly, "get_runtime_value", "wait_for", "get_interactables");
+            Add("automation", Effect.Destructive, "run_scenario", "run_monkey_test");
             Add("verify", Effect.Additive, "verify_changes");
             Add("verify", Effect.ReadOnly, "get_verification_result");
             Add("status", Effect.ReadOnly, "check_status");
@@ -37,20 +40,21 @@ namespace UnityMcp
             Add("scene", Effect.Additive, "create_gameobject", "duplicate_gameobject", "add_component");
             Add("scene", Effect.Destructive,
                 "delete_gameobject", "move_gameobject", "remove_component", "set_component_property",
-                "set_rect_transform", "open_scene", "save_scene", "save_scene_as", "bake_navmesh");
+                "set_rect_transform", "build_objects", "open_scene", "save_scene", "save_scene_as", "bake_navmesh");
             Add("prefab", Effect.ReadOnly, "get_prefab_hierarchy", "get_prefab_component_info");
             Add("prefab", Effect.Destructive, "create_prefab", "set_prefab_component_property");
             Add("asset", Effect.ReadOnly, "get_asset_list", "find_missing_references", "read_script");
             Add("asset", Effect.Additive, "import_asset");
-            Add("asset", Effect.Destructive, "create_script", "create_asset", "move_asset", "delete_asset");
+            Add("asset", Effect.Destructive, "create_script", "create_asset", "create_material", "create_sprite", "move_asset", "delete_asset");
             Add("material", Effect.ReadOnly, "get_material_properties");
             Add("material", Effect.Destructive, "set_material_property");
             Add("animation", Effect.ReadOnly, "get_animator_parameters", "get_animation_clips");
             Add("playmode", Effect.ReadOnly, "get_play_mode_state");
-            Add("playmode", Effect.Additive, "enter_play_mode", "exit_play_mode", "step_frames");
+            Add("playmode", Effect.Additive, "enter_play_mode", "exit_play_mode", "step_frames",
+                "set_time_control");
             Add("input", Effect.Destructive,
                 "simulate_keyboard", "simulate_mouse", "simulate_ui_click", "simulate_ui_drag",
-                "simulate_ui_text_input");
+                "simulate_ui_text_input", "simulate_ui_gesture", "simulate_gamepad", "simulate_touch");
             Add("edit", Effect.Destructive, "undo", "redo");
             Add("build", Effect.ReadOnly, "get_build_settings");
             Add("build", Effect.Destructive, "build_project");

@@ -6,6 +6,32 @@
 
 ## [Unreleased]
 
+### Fixed
+- `take_screenshot` の `includeUi` で、Screen Space - Overlay の UI が手前の3Dオブジェクトに隠れることがあるのを修正
+- Editor が背面にあると `simulate_keyboard` / `simulate_mouse` がゲームに届かないことがあるのを修正（Play Mode の間だけ Input System の設定を変更し、抜けるときに戻す）
+- `simulate_ui_*` が、Screen Space - Camera と World Space の Canvas で誤った座標を使っていたのを修正
+
+### Changed
+- ツールと引数の説明文を短くし、ツール定義を約4割削減（約52,000→32,000文字）
+
+### Added
+- シーンとプレハブの組み立て: `build_objects`（シーンやプレハブアセットの中に複数のオブジェクトを1回で作成・変更・削除。uGUI、プレハブのインスタンス、ProBuilder の形状に対応し、失敗時は何も変更しない）、`create_sprite`（単純な図形のスプライト）、`create_material`
+- MCP の `instructions` で、実行時に組み立てるスクリプトではなく Editor 上で配置するようクライアントに伝える
+- コンポーネントのオブジェクト参照に、階層パスとアセットのパスを指定できる
+- 自動テスト: `get_interactables`（操作できる要素の一覧）、`run_scenario`（手順の実行・保存・再実行）、`run_monkey_test`（ランダム操作でエラーを探し、再現シナリオを保存）
+- 入力: `simulate_gamepad`、`simulate_touch`（タップ・スワイプ・ピンチ）、`simulate_ui_gesture`（ホバー・ダブルクリック・ホイール）
+- `open_scene` が Play Mode 中にも使える
+- 同名の兄弟オブジェクトを `Item[1]` の形で指定でき、別のシーンと DontDestroyOnLoad のオブジェクトもパスで指定できる
+- `wait_for`: オブジェクト・実行時の値・UI Toolkit の文字列・ログが条件を満たすまで待つ
+- `get_runtime_value`: private や非シリアライズを含むフィールド・プロパティを読む
+- `set_time_control`: Play Mode の一時停止と時間の倍率の変更。一時停止中も `step_frames` でコマ送りできる
+- `execute_menu_item`: Editor のメニューを実行（既定は無効）
+- `simulate_ui_click` は、無効化・遮蔽などで実際のユーザー操作が届かない場合に `warning` を返す
+- `take_screenshot` の `includeUi` が、Play Mode では UI Toolkit も写す
+- UI Toolkit の操作に対応。`get_canvas_info` が `UIDocument` の要素一覧を返し、`simulate_ui_click` / `simulate_ui_drag` / `simulate_ui_text_input` は `element` で要素を指定できる
+- `Tools/Setup MCP Client` から Cursor、Codex、Gemini CLI、Antigravity CLI、Devin の設定ファイルを作成できるようにした。ポートが変われば起動時に更新する
+- ポートが使用中の場合は空いているポートに切り替えて起動し、複数の Editor を同時に使えるようにした（Claude Code の登録も自動で更新）
+
 ## [2.14.0] - 2026-12-20
 
 ### Changed

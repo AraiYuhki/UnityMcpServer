@@ -14,14 +14,12 @@ namespace UnityMcp.Tools.Asset
         public string Name => "move_asset";
 
         public string Description =>
-            "Move or rename an asset file in the Unity project. " +
-            "Can be used for both moving to a different folder and renaming. " +
-            "Use get_asset_list to find asset paths.";
+            "Move or rename an asset.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"sourcePath\":{\"type\":\"string\",\"description\":\"Current asset path (e.g. 'Assets/Data/OldName.asset')\"}," +
-            "\"destinationPath\":{\"type\":\"string\",\"description\":\"New asset path (e.g. 'Assets/NewFolder/NewName.asset')\"}" +
+            "\"sourcePath\":{\"type\":\"string\",\"description\":\"Current path\"}," +
+            "\"destinationPath\":{\"type\":\"string\",\"description\":\"New path\"}" +
             "},\"required\":[\"sourcePath\",\"destinationPath\"]}";
 
         public Task<object> Execute(string args)

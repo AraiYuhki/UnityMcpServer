@@ -16,15 +16,12 @@ namespace UnityMcp.Tools.Scene
         public string Name => "duplicate_gameobject";
 
         public string Description =>
-            "Duplicate an existing GameObject in the current scene. " +
-            "The duplicated object is placed under the same parent as the original. " +
-            "Optionally specify a new name for the duplicate. " +
-            "Use get_scene_hierarchy first to find the correct path.";
+            "Duplicate a GameObject under the same parent.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path of the GameObject to duplicate (e.g. 'Canvas/Panel/Button') Also accepts '#<instanceId>'.\"}," +
-            "\"newName\":{\"type\":\"string\",\"description\":\"Name for the duplicated GameObject. If omitted, Unity's default naming is used.\"}" +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path or '#<instanceId>'.\"}," +
+            "\"newName\":{\"type\":\"string\",\"description\":\"Name of the copy\"}" +
             "},\"required\":[\"gameObjectPath\"]}";
 
         public Task<object> Execute(string args)

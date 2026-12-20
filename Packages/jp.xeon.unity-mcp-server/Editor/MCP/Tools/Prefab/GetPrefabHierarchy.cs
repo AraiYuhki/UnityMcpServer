@@ -15,16 +15,13 @@ namespace UnityMcp.Tools.Prefab
         public string Name => "get_prefab_hierarchy";
 
         public string Description =>
-            "Get the GameObject hierarchy of a specified Prefab asset. " +
-            "Returns a tree structure with names, paths, active state, tags, layers, and optionally component names. " +
-            "Specify the Prefab by its asset path (e.g. 'Assets/Prefabs/Player.prefab'). " +
-            "Use get_asset_list with filter 't:Prefab' to find available Prefabs.";
+            "GameObject tree of a prefab asset.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"assetPath\":{\"type\":\"string\",\"description\":\"Asset path to the Prefab (e.g. 'Assets/Prefabs/Player.prefab')\"}," +
-            "\"maxDepth\":{\"type\":\"integer\",\"description\":\"Maximum hierarchy depth to return. 0 for unlimited (default: 10)\",\"default\":10}," +
-            "\"includeComponents\":{\"type\":\"boolean\",\"description\":\"Include component name list on each GameObject (default: false)\",\"default\":false}" +
+            "\"assetPath\":{\"type\":\"string\",\"description\":\"Prefab path\"}," +
+            "\"maxDepth\":{\"type\":\"integer\",\"description\":\"0 for unlimited\",\"default\":10}," +
+            "\"includeComponents\":{\"type\":\"boolean\",\"description\":\"Include component names\",\"default\":false}" +
             "},\"required\":[\"assetPath\"]}";
 
         public Task<object> Execute(string args)

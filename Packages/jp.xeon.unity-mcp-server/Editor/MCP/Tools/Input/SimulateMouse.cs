@@ -19,18 +19,14 @@ namespace UnityMcp.Tools.InputSimulation
         public string Name => "simulate_mouse";
 
         public string Description =>
-            "Simulate mouse input via the Input System (PlayMode only). " +
-            "Move the cursor, press/release/click a button, or scroll. " +
-            "Position uses screen pixels with the bottom-left as origin. " +
-            "If position is omitted, the current cursor position is kept. " +
-            "Drives InputAction-based logic and uGUI when using InputSystemUIInputModule.";
+            "Play Mode mouse input via the Input System.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"action\":{\"type\":\"string\",\"enum\":[\"move\",\"press\",\"release\",\"click\",\"scroll\"],\"description\":\"Mouse action to perform. Default: click.\"}," +
-            "\"position\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Screen position in pixels (bottom-left origin). Optional.\"}," +
-            "\"button\":{\"type\":\"string\",\"enum\":[\"left\",\"right\",\"middle\"],\"description\":\"Mouse button for press/release/click. Default: left.\"}," +
-            "\"scroll\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Scroll delta for the 'scroll' action. Optional.\"}" +
+            "\"action\":{\"type\":\"string\",\"enum\":[\"move\",\"press\",\"release\",\"click\",\"scroll\"],\"description\":\"(default: click)\"}," +
+            "\"position\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Pixels from bottom-left; current if omitted\"}," +
+            "\"button\":{\"type\":\"string\",\"enum\":[\"left\",\"right\",\"middle\"],\"description\":\"(default: left)\"}," +
+            "\"scroll\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"}},\"description\":\"Scroll delta\"}" +
             "},\"required\":[]}";
 
         public async Task<object> Execute(string args)
@@ -40,6 +36,7 @@ namespace UnityMcp.Tools.InputSimulation
                 throw new InvalidOperationException("simulate_mouse requires Play Mode. Enter Play Mode first.");
             }
 
+            InputFocusOverride.Apply();
             var parameters = ParseArgs(args);
             var mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
             var position = ResolvePosition(parameters, mouse);

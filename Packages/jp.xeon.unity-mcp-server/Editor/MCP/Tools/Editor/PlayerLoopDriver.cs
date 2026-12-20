@@ -36,6 +36,12 @@ namespace UnityMcp.Tools.Editor
             }
 
             EditorApplication.update += OnUpdate;
+            if (EditorApplication.isPaused)
+            {
+                // 一時停止中はコマ送りしないとフレームが進まない
+                EditorApplication.Step();
+            }
+
             EditorApplication.QueuePlayerLoopUpdate();
 
             var completed = await Task.WhenAny(tcs.Task, Task.Delay(FrameTimeoutMs));

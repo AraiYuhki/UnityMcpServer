@@ -12,5 +12,9 @@ namespace UnityMcp.Models
 
         [JsonProperty("serverInfo")]
         public ServerInfo ServerInfo { get; set; }
+
+        /// <summary>クライアントがモデルへ渡す、このサーバーの使い方</summary>
+        [JsonProperty("instructions", NullValueHandling = NullValueHandling.Ignore)]
+        public string Instructions { get; set; }
     }
 }

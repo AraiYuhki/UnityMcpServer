@@ -17,17 +17,13 @@ namespace UnityMcp.Tools.Material
         public string Name => "get_material_properties";
 
         public string Description =>
-            "Get all shader properties of a Material asset. " +
-            "Returns property names, types, and current values. " +
-            "Specify the material by asset path (e.g. 'Assets/Materials/MyMat.mat') " +
-            "or by a renderer on a scene GameObject (hierarchy path). " +
-            "Use get_scene_hierarchy or get_asset_list to find the correct path first.";
+            "Shader properties of a material, given its asset path or a GameObject with a Renderer.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"assetPath\":{\"type\":\"string\",\"description\":\"Direct asset path to .mat file (e.g. 'Assets/Materials/MyMat.mat')\"}," +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path to a GameObject with a Renderer component (e.g. 'Environment/Cube'). Uses sharedMaterial. Also accepts '#<instanceId>'.\"}," +
-            "\"materialIndex\":{\"type\":\"integer\",\"description\":\"Index of the material on the renderer (default: 0). Only used with gameObjectPath.\",\"default\":0}" +
+            "\"assetPath\":{\"type\":\"string\",\"description\":\"'.mat' path\"}," +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Or a renderer: path or '#<instanceId>'\"}," +
+            "\"materialIndex\":{\"type\":\"integer\",\"description\":\"With gameObjectPath (default: 0)\",\"default\":0}" +
             "}}";
 
         public Task<object> Execute(string args)

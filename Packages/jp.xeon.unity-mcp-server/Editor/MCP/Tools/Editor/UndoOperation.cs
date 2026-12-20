@@ -12,12 +12,10 @@ namespace UnityMcp.Tools.Editor
         public string Name => "undo";
 
         public string Description =>
-            "Undo the last operation in the Unity Editor. " +
-            "Equivalent to Ctrl+Z. " +
-            "Supports multiple steps by specifying count.";
+            "Undo.";
 
         public string InputSchema =>
-            "{\"type\":\"object\",\"properties\":{\"count\":{\"type\":\"integer\",\"description\":\"Number of undo steps (default: 1)\",\"default\":1}},\"required\":[]}";
+            "{\"type\":\"object\",\"properties\":{\"count\":{\"type\":\"integer\",\"description\":\"Steps (default: 1)\",\"default\":1}},\"required\":[]}";
 
         public Task<object> Execute(string args)
         {

@@ -15,15 +15,13 @@ namespace UnityMcp.Tools.Scene
         public string Name => "move_gameobject";
 
         public string Description =>
-            "Move a GameObject to a new parent in the scene hierarchy, or to the scene root. " +
-            "Optionally set the sibling index to control ordering among siblings. " +
-            "Use get_scene_hierarchy first to find the correct paths.";
+            "Reparent or reorder a GameObject.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path of the GameObject to move (e.g. 'Canvas/Panel/Button') Also accepts '#<instanceId>'.\"}," +
-            "\"newParentPath\":{\"type\":\"string\",\"description\":\"Hierarchy path of the new parent. If omitted or null, the GameObject is moved to the scene root. Also accepts '#<instanceId>'.\"}," +
-            "\"siblingIndex\":{\"type\":\"integer\",\"description\":\"Position among siblings (0-based). If omitted, appended as the last child.\"}" +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path or '#<instanceId>'.\"}," +
+            "\"newParentPath\":{\"type\":\"string\",\"description\":\"Path or '#<instanceId>'. Root if omitted\"}," +
+            "\"siblingIndex\":{\"type\":\"integer\",\"description\":\"0-based; last if omitted\"}" +
             "},\"required\":[\"gameObjectPath\"]}";
 
         public Task<object> Execute(string args)

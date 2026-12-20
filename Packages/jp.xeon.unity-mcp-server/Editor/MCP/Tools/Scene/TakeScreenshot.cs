@@ -5,6 +5,9 @@ using Newtonsoft.Json;
 using UnityEditor;
 using UnityEngine;
 using UnityMcp.Models;
+#if MCP_UITOOLKIT
+using UnityMcp.Tools.UiToolkit;
+#endif
 
 namespace UnityMcp.Tools.Scene
 {
@@ -20,22 +23,18 @@ namespace UnityMcp.Tools.Scene
         public string Name => "take_screenshot";
 
         public string Description =>
-            "Take a screenshot of the Scene view or Game view and return it as a base64-encoded JPEG image. " +
-            "Use 'scene' view to capture the editor's Scene view camera, or 'game' view to capture from the main camera. " +
-            "Set includeUi to true (with view 'game') to also capture Canvas UI rendered in Screen Space - Overlay, " +
-            "which the camera cannot see on its own. Works in both Edit Mode and Play Mode. " +
-            "Useful for verifying visual state of the scene.";
+            "Capture the Scene or Game view as JPEG.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
             "\"view\":{\"type\":\"string\",\"enum\":[\"scene\",\"game\"],\"description\":\"Which view to capture: 'scene' for Scene view camera, 'game' for main camera (default: 'scene')\",\"default\":\"scene\"}," +
-            "\"includeUi\":{\"type\":\"boolean\",\"description\":\"When true and view is 'game', temporarily render Screen Space - Overlay UI Canvas elements through the camera so they appear in the capture. (default: false)\",\"default\":false}," +
+            "\"includeUi\":{\"type\":\"boolean\",\"description\":\"With 'game': also capture overlay canvases and, in Play Mode, UI Toolkit\",\"default\":false}," +
             "\"width\":{\"type\":\"integer\",\"description\":\"Image width in pixels (default: 1920)\",\"default\":1920}," +
             "\"height\":{\"type\":\"integer\",\"description\":\"Image height in pixels (default: 1080)\",\"default\":1080}," +
-            "\"quality\":{\"type\":\"integer\",\"description\":\"JPEG quality 1-100 (default: 75)\",\"default\":75}" +
+            "\"quality\":{\"type\":\"integer\",\"description\":\"1-100\",\"default\":75}" +
             "},\"required\":[]}";
 
-        public Task<object> Execute(string args)
+        public async Task<object> Execute(string args)
         {
             var parameters = ParseArgs(args);
             var width = parameters.Width > 0 ? parameters.Width : DefaultWidth;
@@ -52,7 +51,7 @@ namespace UnityMcp.Tools.Scene
                     throw new InvalidOperationException("includeUi is only supported when view is 'game'.");
                 }
 
-                base64 = CaptureFromCameraWithOverlayUi(camera, width, height, quality);
+                base64 = await CaptureWithUi(camera, width, height, quality);
             }
             else
             {
@@ -60,7 +59,7 @@ namespace UnityMcp.Tools.Scene
             }
 
             var result = CallToolResult.SuccessImage(base64, "image/jpeg");
-            return Task.FromResult<object>(result);
+            return result;
         }
 
         private static Camera ResolveCamera(string view)
@@ -89,33 +88,73 @@ namespace UnityMcp.Tools.Scene
         private static string CaptureFromCamera(Camera camera, int width, int height, int quality)
         {
             var rt = RenderTexture.GetTemporary(width, height, 24);
-            var prevTarget = camera.targetTexture;
-            var prevActive = RenderTexture.active;
-
             try
             {
-                camera.targetTexture = rt;
-                camera.Render();
-                RenderTexture.active = rt;
-
-                var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
-                tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-                tex.Apply();
-
-                var jpegData = tex.EncodeToJPG(quality);
-                UnityEngine.Object.DestroyImmediate(tex);
-
-                return Convert.ToBase64String(jpegData);
+                Render(camera, rt);
+                return Encode(rt, quality);
             }
             finally
             {
-                camera.targetTexture = prevTarget;
-                RenderTexture.active = prevActive;
                 RenderTexture.ReleaseTemporary(rt);
             }
         }
 
-        private static string CaptureFromCameraWithOverlayUi(Camera camera, int width, int height, int quality)
+        private static async Task<string> CaptureWithUi(Camera camera, int width, int height, int quality)
+        {
+            var rt = RenderTexture.GetTemporary(width, height, 24);
+            try
+            {
+                RenderWithOverlayCanvases(camera, rt);
+#if MCP_UITOOLKIT
+                // Edit Mode ではプレイヤーループが回らないので、パネルを描けない
+                if (EditorApplication.isPlaying)
+                {
+                    await UiToolkitCapture.DrawAsync(rt);
+                }
+#else
+                await Task.CompletedTask;
+#endif
+                return Encode(rt, quality);
+            }
+            finally
+            {
+                RenderTexture.ReleaseTemporary(rt);
+            }
+        }
+
+        private static void Render(Camera camera, RenderTexture target)
+        {
+            var prevTarget = camera.targetTexture;
+            try
+            {
+                camera.targetTexture = target;
+                camera.Render();
+            }
+            finally
+            {
+                camera.targetTexture = prevTarget;
+            }
+        }
+
+        private static string Encode(RenderTexture source, int quality)
+        {
+            var prevActive = RenderTexture.active;
+            var tex = new Texture2D(source.width, source.height, TextureFormat.RGB24, false);
+            try
+            {
+                RenderTexture.active = source;
+                tex.ReadPixels(new Rect(0, 0, source.width, source.height), 0, 0);
+                tex.Apply();
+                return Convert.ToBase64String(tex.EncodeToJPG(quality));
+            }
+            finally
+            {
+                RenderTexture.active = prevActive;
+                UnityEngine.Object.DestroyImmediate(tex);
+            }
+        }
+
+        private static void RenderWithOverlayCanvases(Camera camera, RenderTexture target)
         {
             var overlayCanvases = new List<Canvas>();
             var originalCameras = new List<Camera>();
@@ -138,12 +177,13 @@ namespace UnityMcp.Tools.Scene
 
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = camera;
-                canvas.planeDistance = Mathf.Clamp(100f, camera.nearClipPlane + 0.01f, camera.farClipPlane - 0.01f);
+                // 遠くに置くと手前の物体に隠れるため、カメラのすぐ前に置く
+                canvas.planeDistance = camera.nearClipPlane + 0.01f;
             }
 
             try
             {
-                return CaptureFromCamera(camera, width, height, quality);
+                Render(camera, target);
             }
             finally
             {

@@ -17,15 +17,11 @@ namespace UnityMcp.Tools.Scene
         public string Name => "save_scene";
 
         public string Description =>
-            "Save the currently open scene(s) to disk without showing any dialog. " +
-            "Call this after modifying the scene with tools such as create_gameobject or set_component_property, " +
-            "otherwise the changes are lost when entering Play Mode or switching scenes. " +
-            "Set allScenes to true to save every open scene in a multi-scene setup. " +
-            "For a scene that has never been saved, use 'save_scene_as' instead.";
+            "Save the open scene without dialogs. Unsaved scene changes are lost on Play Mode or scene switch. For a never-saved scene use 'save_scene_as'.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"allScenes\":{\"type\":\"boolean\",\"description\":\"Save every open scene instead of only the active one (default: false)\",\"default\":false}" +
+            "\"allScenes\":{\"type\":\"boolean\",\"description\":\"Save all open scenes\",\"default\":false}" +
             "},\"required\":[]}";
 
         public Task<object> Execute(string args)

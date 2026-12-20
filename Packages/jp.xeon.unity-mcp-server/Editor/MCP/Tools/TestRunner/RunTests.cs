@@ -21,16 +21,16 @@ namespace UnityMcp
 
         public string InputSchema { get; } =
             "{\"type\":\"object\",\"properties\":{" +
-            "\"autoSave\":{\"type\":\"boolean\",\"description\":\"Save modified scenes before running instead of refusing (default: false)\",\"default\":false}," +
-            "\"discard\":{\"type\":\"boolean\",\"description\":\"Discard unsaved scene changes before running instead of refusing (default: false)\",\"default\":false}," +
-            "\"force\":{\"type\":\"boolean\",\"description\":\"Bypass the compile gate and run even when compilation is unsettled or failing (default: false)\",\"default\":false}," +
-            "\"testNames\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Run only tests whose full name (FixtureName.TestName) exactly matches one of these.\"}," +
-            "\"groupNames\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Run only tests whose full name matches one of these regex patterns. Useful for a fixture or namespace, e.g. \\\"^MyNamespace\\\\.\\\"\"}," +
-            "\"categoryNames\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Run only tests/fixtures tagged with one of these NUnit [Category] names.\"}," +
-            "\"assemblyNames\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Run only tests in these assemblies (assembly name without .dll).\"}," +
-            "\"onlyFailures\":{\"type\":\"boolean\",\"description\":\"Rerun only the tests that failed or were skipped in the last completed run of this test mode, instead of the full suite (default: false)\",\"default\":false}," +
-            "\"changedFilesOnly\":{\"type\":\"boolean\",\"description\":\"Run only tests in assemblies affected by uncommitted git changes (and any assembly that depends on them), instead of the full suite (default: false)\",\"default\":false}," +
-            "\"gitRef\":{\"type\":\"string\",\"description\":\"Git ref to diff against when changedFilesOnly is true (default: \\\"HEAD\\\")\",\"default\":\"HEAD\"}" +
+            "\"autoSave\":{\"type\":\"boolean\",\"description\":\"Save scenes first\",\"default\":false}," +
+            "\"discard\":{\"type\":\"boolean\",\"description\":\"Discard scene changes first\",\"default\":false}," +
+            "\"force\":{\"type\":\"boolean\",\"description\":\"Skip the compile check\",\"default\":false}," +
+            "\"testNames\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Full test names\"}," +
+            "\"groupNames\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Regexes on full names\"}," +
+            "\"categoryNames\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"NUnit categories\"}," +
+            "\"assemblyNames\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Without .dll\"}," +
+            "\"onlyFailures\":{\"type\":\"boolean\",\"description\":\"Rerun last failures and skips\",\"default\":false}," +
+            "\"changedFilesOnly\":{\"type\":\"boolean\",\"description\":\"Only tests affected by uncommitted changes\",\"default\":false}," +
+            "\"gitRef\":{\"type\":\"string\",\"description\":\"Base for changedFilesOnly\",\"default\":\"HEAD\"}" +
             "},\"required\":[]}";
 
         private readonly TestMode testMode;

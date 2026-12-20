@@ -8,6 +8,10 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
+#if MCP_UITOOLKIT
+using UnityMcp.Tools.UiToolkit;
+#endif
+
 namespace UnityMcp.Tools.InputSimulation
 {
     /// <summary>
@@ -26,20 +30,14 @@ namespace UnityMcp.Tools.InputSimulation
         public string Name => "simulate_ui_text_input";
 
         public string Description =>
-            "Set the text of a uGUI text input field (UnityEngine.UI.InputField or TMPro.TMP_InputField) " +
-            "directly via its API (PlayMode only). Use this instead of simulate_keyboard for typing into " +
-            "input fields: simulate_keyboard drives the low-level Input System, which requires the Editor " +
-            "window to have OS focus and the player loop to be advancing, neither of which hold when the " +
-            "Editor runs headless/unfocused (the common case for this server). This tool bypasses that by " +
-            "calling the field's text setter and invoking onValueChanged directly, so it works regardless of " +
-            "window focus. Set submit=true to also invoke onEndEdit/onSubmit as if Enter was pressed. " +
-            "Specify the GameObject by its hierarchy path from a scene root (e.g. 'Canvas/Panel/NameInput').";
+            "Play Mode: set the text of a uGUI (InputField, TMP_InputField) or UI Toolkit text field; works without window focus.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root to the InputField/TMP_InputField GameObject (e.g. 'Canvas/Panel/NameInput') Also accepts '#<instanceId>'.\"}," +
-            "\"text\":{\"type\":\"string\",\"description\":\"Text to set. Replaces the field's current content entirely.\"}," +
-            "\"submit\":{\"type\":\"boolean\",\"description\":\"If true, also invoke onEndEdit/onSubmit after setting the text (as if Enter was pressed). Default: false.\",\"default\":false}" +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path or '#<instanceId>'.\"}," +
+            "\"element\":{\"type\":\"string\",\"description\":\"UI Toolkit element (name or index path) in the UIDocument at gameObjectPath\"}," +
+            "\"text\":{\"type\":\"string\",\"description\":\"Replaces the content\"}," +
+            "\"submit\":{\"type\":\"boolean\",\"description\":\"Also submit, as with Enter\",\"default\":false}" +
             "},\"required\":[\"gameObjectPath\",\"text\"]}";
 
         public Task<object> Execute(string args)
@@ -52,6 +50,14 @@ namespace UnityMcp.Tools.InputSimulation
             var parameters = ParseArgs(args);
             var target = UiSimulationUtility.RequireGameObject(parameters.GameObjectPath);
 
+#if MCP_UITOOLKIT
+            if (!string.IsNullOrEmpty(parameters.Element))
+            {
+                var element = UiToolkitElements.Require(target, parameters.Element);
+                var value = UiToolkitInput.SetText(element, parameters.Text, parameters.Submit);
+                return Task.FromResult<object>(BuildResult(parameters, element.GetType().Name, value));
+            }
+#endif
             var inputField = target.GetComponent<InputField>();
             if (inputField != null)
             {
@@ -159,6 +165,9 @@ namespace UnityMcp.Tools.InputSimulation
 
     internal class SimulateUiTextInputArgs
     {
+        [JsonProperty("element")]
+        public string Element { get; set; }
+
         [JsonProperty("gameObjectPath")]
         public string GameObjectPath { get; set; } = string.Empty;
 

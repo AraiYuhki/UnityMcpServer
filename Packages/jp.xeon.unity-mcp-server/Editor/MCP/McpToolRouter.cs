@@ -5,12 +5,15 @@ using UnityEditor.TestTools.TestRunner.Api;
 using UnityEngine;
 using UnityMcp.Tools.Animation;
 using UnityMcp.Tools.Asset;
+using UnityMcp.Tools.Automation;
+using UnityMcp.Tools.Build;
 using UnityMcp.Tools.Code;
 using UnityMcp.Tools.Compile;
 using UnityMcp.Tools.Console;
 using UnityMcp.Tools.Editor;
 using UnityMcp.Tools.Material;
 using UnityMcp.Tools.Prefab;
+using UnityMcp.Tools.Runtime;
 using UnityMcp.Tools.Scene;
 using UnityMcp.Tools.Verify;
 #if MCP_INPUT_SYSTEM || MCP_UGUI
@@ -40,20 +43,20 @@ namespace UnityMcp
             toolList.Clear();
             var editModeTestTool = new RunTests(
                 "run_editmode_tests",
-                "Start EditMode unit tests in the Unity project using Test Runner. By default runs the full suite; pass testNames/groupNames/categoryNames/assemblyNames to narrow the run, onlyFailures=true to rerun just what failed/was skipped last time, or changedFilesOnly=true to run only tests affected by uncommitted git changes. Call this after modifying C# scripts to verify that changes don't break existing functionality. Returns immediately once the run has started; poll 'get_editmode_test_results' for the pass/fail summary.",
+                "Start EditMode tests. Filter with testNames/groupNames/categoryNames/assemblyNames, onlyFailures or changedFilesOnly; all tests otherwise. Returns once started; poll 'get_editmode_test_results'.",
                 TestMode.EditMode);
             var playModeTestTool = new RunTests(
                 "run_playmode_tests",
-                "Start PlayMode integration tests in the Unity project using Test Runner. By default runs the full suite; pass testNames/groupNames/categoryNames/assemblyNames to narrow the run, onlyFailures=true to rerun just what failed/was skipped last time, or changedFilesOnly=true to run only tests affected by uncommitted git changes. Call this to verify runtime behavior after changes to MonoBehaviour, physics, or scene logic. Returns immediately once the run has started (PlayMode entry triggers a domain reload, so the result cannot be awaited directly); poll 'get_playmode_test_results' for the pass/fail summary.",
+                "Start PlayMode tests. Filter with testNames/groupNames/categoryNames/assemblyNames, onlyFailures or changedFilesOnly; all tests otherwise. Returns once started; poll 'get_playmode_test_results'.",
                 TestMode.PlayMode);
             var getEditModeTestResultsTool = new GetTestResults(
                 "get_editmode_test_results",
-                "Poll the result of the EditMode test run started by 'run_editmode_tests'. Returns status 'running', 'not_started', or 'completed' with a pass/fail summary and failure details.",
+                "Result of 'run_editmode_tests': status 'running', 'not_started', 'error', or 'completed' with failures.",
                 TestMode.EditMode,
                 "run_editmode_tests");
             var getPlayModeTestResultsTool = new GetTestResults(
                 "get_playmode_test_results",
-                "Poll the result of the PlayMode test run started by 'run_playmode_tests'. Returns status 'running', 'not_started', or 'completed' with a pass/fail summary and failure details.",
+                "Result of 'run_playmode_tests': status 'running', 'not_started', 'error', or 'completed' with failures.",
                 TestMode.PlayMode,
                 "run_playmode_tests");
             TryRegisterTool(new CheckStatus());
@@ -106,15 +109,28 @@ namespace UnityMcp
             TryRegisterTool(new GetBuildSettings());
             TryRegisterTool(new BuildProject());
             TryRegisterTool(new ExecuteCSharp());
+            TryRegisterTool(new ExecuteMenuItem());
+            TryRegisterTool(new SetTimeControl());
+            TryRegisterTool(new GetRuntimeValue());
+            TryRegisterTool(new WaitFor());
+            TryRegisterTool(new BuildObjects());
+            TryRegisterTool(new CreateMaterial());
+            TryRegisterTool(new CreateSprite());
+            TryRegisterTool(new GetInteractables());
+            TryRegisterTool(new RunScenario());
+            TryRegisterTool(new RunMonkeyTest());
             TryRegisterTool(new VerifyChanges());
             TryRegisterTool(new GetVerificationResult());
 #if MCP_INPUT_SYSTEM
             TryRegisterTool(new SimulateKeyboard());
             TryRegisterTool(new SimulateMouse());
+            TryRegisterTool(new SimulateGamepad());
+            TryRegisterTool(new SimulateTouch());
 #endif
 #if MCP_UGUI
             TryRegisterTool(new SimulateUiClick());
             TryRegisterTool(new SimulateUiDrag());
+            TryRegisterTool(new SimulateUiGesture());
             TryRegisterTool(new SimulateUiTextInput());
 #endif
             RegisterDiscoveredTools();

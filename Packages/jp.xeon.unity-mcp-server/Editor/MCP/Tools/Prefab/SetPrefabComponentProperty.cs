@@ -16,18 +16,15 @@ namespace UnityMcp.Tools.Prefab
         public string Name => "set_prefab_component_property";
 
         public string Description =>
-            "Set a serialized property value on a component within a Prefab asset. " +
-            "Uses PrefabUtility to load, edit, and save the Prefab. " +
-            "Use get_prefab_component_info to find valid property paths. " +
-            "Supports int, float, bool, string, enum (by name), Vector2, Vector3, Vector4, Color, Quaternion, ObjectReference (by asset path), and LayerMask (layer name, array of names, 'Nothing', 'Everything' or an integer bitmask).";
+            "Set a serialized property in a prefab and save it. Same value types as set_component_property.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"assetPath\":{\"type\":\"string\",\"description\":\"Asset path to the Prefab (e.g. 'Assets/Prefabs/Player.prefab')\"}," +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Child path within the Prefab (e.g. 'Body/Head'). If omitted, targets the root GameObject.\"}," +
-            "\"componentType\":{\"type\":\"string\",\"description\":\"Component type name (e.g. 'Transform', 'MeshRenderer')\"}," +
-            "\"propertyPath\":{\"type\":\"string\",\"description\":\"SerializedProperty path (e.g. 'm_LocalPosition', 'm_Enabled'). Use get_prefab_component_info to find valid paths.\"}," +
-            "\"value\":{\"description\":\"Value to set. Type depends on the property: number, string, boolean, or object (e.g. {\\\"x\\\":1,\\\"y\\\":2,\\\"z\\\":3} for Vector3).\"}" +
+            "\"assetPath\":{\"type\":\"string\",\"description\":\"Prefab path\"}," +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Child path in the prefab; root if omitted\"}," +
+            "\"componentType\":{\"type\":\"string\",\"description\":\"e.g. 'Transform'\"}," +
+            "\"propertyPath\":{\"type\":\"string\",\"description\":\"From get_prefab_component_info\"}," +
+            "\"value\":{\"description\":\"Matches the property type\"}" +
             "},\"required\":[\"assetPath\",\"componentType\",\"propertyPath\",\"value\"]}";
 
         public Task<object> Execute(string args)
@@ -71,7 +68,7 @@ namespace UnityMcp.Tools.Prefab
                         $"Property '{propertyPath}' not found on component '{componentType}'");
                 }
 
-                SerializedPropertyWriter.Apply(prop, valueToken);
+                SerializedPropertyWriter.Apply(prop, valueToken, path => FindTarget(root, path));
                 so.ApplyModifiedProperties();
 
                 PrefabUtility.SaveAsPrefabAsset(root, assetPath);

@@ -20,6 +20,17 @@
     "defineConstraints": [
         "UNITY_INCLUDE_TESTS"
     ],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.probuilder",
+            "expression": "5.0.0",
+            "define": "MCP_PROBUILDER"
+        },
+        {
+            "name": "com.unity.ugui",
+            "expression": "1.0.0",
+            "define": "MCP_UGUI"
+        }
+    ],
     "noEngineReferences": false
 }

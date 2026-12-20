@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityMcp.Tools.Code;
+using UnityMcp.Tools.Editor;
 
 namespace UnityMcp
 {
@@ -32,6 +33,11 @@ namespace UnityMcp
         public static bool IsEnabled(string toolName)
         {
             if (toolName == CodeExecutionPermission.ToolName && !CodeExecutionPermission.IsAllowed)
+            {
+                return false;
+            }
+
+            if (toolName == MenuExecutionPermission.ToolName && !MenuExecutionPermission.IsAllowed)
             {
                 return false;
             }

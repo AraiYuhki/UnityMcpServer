@@ -17,15 +17,12 @@ namespace UnityMcp.Tools.Animation
         public string Name => "get_animator_parameters";
 
         public string Description =>
-            "Get all parameters defined in an Animator Controller. " +
-            "Specify by scene GameObject path (with Animator component) or by direct asset path to an AnimatorController. " +
-            "Returns parameter names, types, and default values. " +
-            "Use get_scene_hierarchy or get_asset_list to find the correct path first.";
+            "Parameters of an Animator Controller.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path to a GameObject with an Animator component (e.g. 'Character/Model') Also accepts '#<instanceId>'.\"}," +
-            "\"assetPath\":{\"type\":\"string\",\"description\":\"Direct asset path to a .controller file (e.g. 'Assets/Animations/PlayerController.controller')\"}" +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Object with Animator: path or '#<instanceId>'\"}," +
+            "\"assetPath\":{\"type\":\"string\",\"description\":\"Or a '.controller' path\"}" +
             "}}";
 
         public Task<object> Execute(string args)

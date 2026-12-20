@@ -41,6 +41,8 @@ AI アシスタントやビルドシステムなど、外部ツールとの連�
 
 ポートが他のエディタと競合する場合は、メニューの `Tools` > `Randomize MCP Server Port` で使用中のポートを避けたランダムなポートへ変更し、サーバーを自動で再起動できます。プロジェクト直下の `.mcp.json` に `unity-mcp` のエントリがあれば、URLも更新されます。
 
+7000 番が使用中の場合（別の Editor など）は空いているポートで起動し、番号を Console に出力します。
+
 ## API リファレンス
 
 ### 認証と自動接続
@@ -141,19 +143,29 @@ MCP 2026-07-28（`initialize` とセッションを持たない方式）と、20
 | コンパイル | `get_compile_errors` | コンパイルエラー・警告を取得（`state` / `isStale` 付き） |
 | Console | `get_console_logs` | ログを取得（`sinceToken` で差分取得。スタックトレースは `includeStackTrace` 指定時のみ） |
 | シーン | `open_scene` / `save_scene` / `save_scene_as` | シーンを開く・保存する（ダイアログを出さない） |
-| シーン | `get_scene_hierarchy` / `get_component_info` / `get_canvas_info` | 階層・コンポーネント・Canvasの情報を取得 |
+| シーン | `get_scene_hierarchy` / `get_component_info` / `get_canvas_info` | 階層・コンポーネント・Canvasの情報を取得。`get_canvas_info` は `UIDocument` の UI Toolkit 要素も一覧 |
 | シーン | `create_gameobject` / `delete_gameobject` / `duplicate_gameobject` / `move_gameobject` | GameObjectの作成・削除・複製・移動 |
 | シーン | `add_component` / `remove_component` / `set_component_property` / `set_rect_transform` | コンポーネントの追加・削除・値の設定 |
+| シーン | `build_objects` | シーンやプレハブの中に、複数のオブジェクトを1回で作成・変更・削除。失敗時は何も変更しない |
 | シーン | `raycast` / `bake_navmesh` / `take_screenshot` | レイキャスト・NavMeshのベイク・画面の撮影 |
 | Prefab | `create_prefab` / `get_prefab_hierarchy` / `get_prefab_component_info` / `set_prefab_component_property` | Prefabの作成・参照・編集 |
 | アセット | `get_asset_list` / `find_missing_references` | アセット一覧の取得・Missing Referenceの検索 |
 | アセット | `create_script` / `read_script` | C#スクリプトの作成・読み取り（`create_script` は `overwrite=true` のときだけ上書き） |
+| アセット | `create_sprite` / `create_material` | 単純なスプライトの作成（四角形は9スライス）、レンダーパイプラインに合ったマテリアルの作成 |
 | アセット | `create_asset` / `move_asset` / `delete_asset` / `import_asset` | アセットの作成・移動・削除・再インポート |
 | マテリアル | `get_material_properties` / `set_material_property` | マテリアルの参照・編集 |
 | アニメーション | `get_animator_parameters` / `get_animation_clips` | Animatorのパラメータ・クリップを取得 |
 | PlayMode | `enter_play_mode` / `exit_play_mode` / `get_play_mode_state` / `step_frames` | PlayModeの開始・終了・状態取得・コマ送り |
+| PlayMode | `set_time_control` | 一時停止と時間の倍率の変更。停止中は `step_frames` で1フレームずつ進められる |
+| 実行時 | `get_runtime_value` | 非シリアライズや private を含むフィールド・プロパティの読み取り |
+| 実行時 | `wait_for` | オブジェクト・値・UI の文字列・ログが条件を満たすまで待つ。時間切れは `met: false` |
+| Editor | `execute_menu_item` | Editor のメニューを実行（既定は無効。`Tools > Allow MCP Menu Execution`） |
 | 入力 | `simulate_keyboard` / `simulate_mouse` | キーボード・マウス入力（Input System が必要） |
-| 入力 | `simulate_ui_click` / `simulate_ui_drag` / `simulate_ui_text_input` | uGUIの操作（uGUI が必要） |
+| 入力 | `simulate_ui_click` / `simulate_ui_drag` / `simulate_ui_text_input` | uGUI（uGUI が必要）と UI Toolkit の操作。UI Toolkit は `element` に要素名か番号のパスを指定 |
+| 自動テスト | `get_interactables` | 画面で操作できる要素の一覧（uGUI / UI Toolkit / ワールド上のクリック対象）。押せない要素は理由付き |
+| 自動テスト | `run_scenario` | 手順をまとめて実行し、最初の失敗で止めて画面を保存。ファイルに保存して回帰テストにできる |
+| 自動テスト | `run_monkey_test` | ランダムに操作して Console のエラーを探し、再現用のシナリオを保存 |
+| 入力 | `simulate_gamepad` / `simulate_touch` / `simulate_ui_gesture` | ゲームパッド、タップ・スワイプ・ピンチ、ホバー・ダブルクリック・ホイール |
 | 編集 | `undo` / `redo` | 元に戻す・やり直し |
 | ビルド | `get_build_settings` / `build_project` | ビルド設定の取得・ビルド |
 
@@ -161,6 +173,54 @@ MCP 2026-07-28（`initialize` とセッションを持たない方式）と、20
 
 `Tools` > `Copy MCP Client Config` でコピーできる、トークン入りの設定JSONを使ってください。
 トークンを含むため、git管理下のファイルには書かないでください。
+
+Cursor / Codex / Gemini CLI / Antigravity CLI / Devin は、`Tools > Setup MCP Client` から設定ファイルを書き込めます。以後はサーバー起動のたびにポートとトークンが追従します。トークンを含むため、Git に追跡されているファイルには書き込まず、`.git/info/exclude` に追加します。
+
+## シーンとプレハブの組み立て
+
+AI エージェントは、オブジェクトを実行時に作るスクリプトを書きがちです。このサーバーは Editor で配置するようクライアントに伝え（MCP の `instructions`）、そのためのツールを用意しています。
+
+- `build_objects` は、開いているシーンやプレハブアセットの中に、複数のオブジェクトを1回で作成・変更・削除します。子の入れ子、プリミティブ、ライト、カメラ、スプライト、uGUI（TextMeshPro のリソースがあれば TextMeshPro）、プレハブのインスタンス、ProBuilder の形状と、コンポーネントとその値を指定できます。参照は階層パスかアセットのパスで指定でき、同じ呼び出しで作るオブジェクトも指定できます。途中で失敗した場合は何も変更しません
+- `create_sprite` は単純なスプライト（角丸の四角形、楕円、多角形、星。グラデーションと枠線付き）を作ります。四角形には UI 用の9スライスの境界を設定します
+- `create_material` は、使っているレンダーパイプラインの Lit シェーダーでマテリアルを作ります
+
+```json
+{
+  "target": "Assets/Prefabs/Enemy.prefab",
+  "objects": [
+    { "name": "Enemy", "kind": "Capsule", "material": "Assets/Materials/Enemy.mat",
+      "components": [{ "type": "Rigidbody", "properties": { "mass": 2 } }],
+      "children": [{ "name": "Horn", "kind": "ProBuilder", "shape": { "type": "Cone", "radius": 0.2, "height": 0.5 }, "position": { "y": 1.1 } }] }
+  ]
+}
+```
+
+既存のプレハブを変更するときは同じ `target` を渡し、`path` で対象を指定します（ルートは `""`）。シーンでは `"save": true` で保存まで行います。ProBuilder の形状は Cube、Prism、Stair、CurvedStair、Cylinder、Cone、Pipe、Plane、Door、Arch、Sphere、Torus、Polygon（`{x, z}` の点で描いた床の形を `height` だけ押し出す）です。
+
+## 自動テスト（シナリオ・モンキー）
+
+どちらも Play Mode に入ってから使います。
+
+1. `get_interactables` で、今の画面で操作できる要素を確認する
+2. `run_scenario` に手順を渡す。確認は `wait_for` の手順で書き、`savePath` で保存する
+
+```json
+{
+  "savePath": "McpScenarios/start.json",
+  "scene": "Assets/Scenes/Title.unity",
+  "steps": [
+    { "tool": "simulate_ui_click", "args": { "gameObjectPath": "Canvas/Start" } },
+    { "tool": "wait_for", "args": { "gameObjectPath": "Canvas/Menu" } }
+  ]
+}
+```
+
+保存したシナリオは `run_scenario` の `path` にファイルかフォルダを渡すと再実行できます。
+
+`run_monkey_test` はエラーを見つけると、それまでの操作を `McpScenarios/monkey/` に保存します。そのまま `run_scenario` で再現を試せます。ゲームが乱数や実時間に依存する場合は、同じ結果にならないことがあります。
+
+- 既定では、名前に quit / exit / logout / delete / purchase / buy を含む要素は押しません（`exclude` で変更）。課金や通信を行う画面では、対象を `include` で絞ってください
+- UI Toolkit の独自要素にコールバックを登録しただけのものは、一覧に含まれません
 
 ## カスタムツールの実装
 

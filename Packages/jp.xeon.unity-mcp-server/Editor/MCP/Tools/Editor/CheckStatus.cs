@@ -14,12 +14,7 @@ namespace UnityMcp.Tools.Editor
         public string Name => "check_status";
 
         public string Description =>
-            "Check if the Unity Editor is running and the MCP server is responsive. " +
-            "Also reports readiness: whether the editor is compiling scripts or reloading the domain, " +
-            "the current compile state, and whether Play Mode is active. " +
-            "When isReady is false, other tools return a retryable 'server busy' error (-32001); " +
-            "wait briefly and resend, or call 'compile_and_wait'. " +
-            "Call this before performing any Unity-related operations to verify connectivity.";
+            "Check that the server responds and whether the Editor is ready (compiling, reloading, Play Mode). While not ready, other tools return a retryable 'server busy' (-32001).";
 
         public string InputSchema => "{\"type\":\"object\",\"properties\":{},\"required\":[]}";
 

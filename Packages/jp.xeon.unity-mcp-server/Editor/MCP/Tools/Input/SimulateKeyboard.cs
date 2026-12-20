@@ -20,18 +20,13 @@ namespace UnityMcp.Tools.InputSimulation
         public string Name => "simulate_keyboard";
 
         public string Description =>
-            "Simulate keyboard input via the Input System (PlayMode only). " +
-            "Inject a snapshot of currently held keys to drive InputAction-based game logic. " +
-            "Use action 'press' to hold the given keys, 'release' to release all keys, " +
-            "'tap' to press and release them in one call, or 'hold' to keep them pressed for durationMs " +
-            "while the player loop keeps running (for continuous movement input). " +
-            "Key names follow the Input System Key enum (e.g. 'W', 'Space', 'Enter', 'LeftArrow').";
+            "Play Mode keyboard input via the Input System.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"keys\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Key names to set as pressed (Input System Key enum). Required for 'press' and 'tap'.\"}," +
-            "\"action\":{\"type\":\"string\",\"enum\":[\"press\",\"release\",\"tap\",\"hold\"],\"description\":\"press: hold keys and return immediately, release: release all keys, tap: press then release, hold: keep pressed for durationMs then release. Default: tap.\"}," +
-            "\"durationMs\":{\"type\":\"integer\",\"description\":\"How long to keep the keys pressed for action 'hold' (default: 500, max: 30000)\",\"default\":500}" +
+            "\"keys\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Input System Key names (e.g. 'W', 'Space'); required for press and tap\"}," +
+            "\"action\":{\"type\":\"string\",\"enum\":[\"press\",\"release\",\"tap\",\"hold\"],\"description\":\"tap (default), press, release, or hold for durationMs\"}," +
+            "\"durationMs\":{\"type\":\"integer\",\"description\":\"For hold (max: 30000)\",\"default\":500}" +
             "},\"required\":[\"keys\"]}";
 
         public async Task<object> Execute(string args)
@@ -41,6 +36,7 @@ namespace UnityMcp.Tools.InputSimulation
                 throw new InvalidOperationException("simulate_keyboard requires Play Mode. Enter Play Mode first.");
             }
 
+            InputFocusOverride.Apply();
             var parameters = ParseArgs(args);
             var keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
             var keys = ParseKeys(parameters.Keys);

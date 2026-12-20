@@ -11,8 +11,7 @@ namespace UnityMcp.Tools.Editor
         public string Name => "get_play_mode_state";
 
         public string Description =>
-            "Get the current Play Mode state of the Unity Editor. " +
-            "Returns whether the editor is playing, paused, or in edit mode.";
+            "Whether the Editor is playing, paused or editing.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{},\"required\":[]}";

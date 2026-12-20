@@ -15,14 +15,12 @@ namespace UnityMcp.Tools.Scene
         public string Name => "remove_component";
 
         public string Description =>
-            "Remove a component from a specified GameObject. " +
-            "Specify the component by its type name. Cannot remove Transform component. " +
-            "Use get_component_info first to check which components are attached.";
+            "Remove a component (not Transform).";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Button') Also accepts '#<instanceId>'.\"}," +
-            "\"componentType\":{\"type\":\"string\",\"description\":\"Component type name to remove (e.g. 'Rigidbody', 'BoxCollider'). Cannot be 'Transform'.\"}" +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path or '#<instanceId>'.\"}," +
+            "\"componentType\":{\"type\":\"string\",\"description\":\"Type name\"}" +
             "},\"required\":[\"gameObjectPath\",\"componentType\"]}";
 
         public Task<object> Execute(string args)

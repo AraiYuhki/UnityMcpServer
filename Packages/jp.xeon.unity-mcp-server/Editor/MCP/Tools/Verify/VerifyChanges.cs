@@ -17,19 +17,15 @@ namespace UnityMcp.Tools.Verify
         public string Name => "verify_changes";
 
         public string Description =>
-            "Verify your changes in one call: refresh assets, compile, run tests, and collect new console errors. " +
-            "Call this after editing scripts, before reporting that the work is done. " +
-            "Only verdict 'passed' means success; 'compile_failed', 'tests_failed', 'no_tests_run' and 'error' do not. " +
-            "If a domain reload drops the response or the call returns an unfinished status, " +
-            "call 'get_verification_result' (calling this tool again while it runs joins the same verification).";
+            "Compile, test and collect new console errors; call after editing scripts. Only verdict 'passed' is success. If the response is dropped or unfinished, call 'get_verification_result'.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
             "\"testMode\":{\"type\":\"string\",\"enum\":[\"EditMode\",\"PlayMode\"],\"description\":\"Tests to run (default: EditMode)\",\"default\":\"EditMode\"}," +
-            "\"changedFilesOnly\":{\"type\":\"boolean\",\"description\":\"Run only tests affected by uncommitted git changes (default: false)\",\"default\":false}," +
-            "\"autoSave\":{\"type\":\"boolean\",\"description\":\"Save modified scenes first instead of refusing (default: false)\",\"default\":false}," +
-            "\"discard\":{\"type\":\"boolean\",\"description\":\"Discard unsaved scene changes first instead of refusing (default: false)\",\"default\":false}," +
-            "\"timeoutSeconds\":{\"type\":\"integer\",\"description\":\"Maximum seconds to wait (default: 120, max: 600)\",\"default\":120}" +
+            "\"changedFilesOnly\":{\"type\":\"boolean\",\"description\":\"Only tests affected by uncommitted changes\",\"default\":false}," +
+            "\"autoSave\":{\"type\":\"boolean\",\"description\":\"Save scenes first\",\"default\":false}," +
+            "\"discard\":{\"type\":\"boolean\",\"description\":\"Discard scene changes first\",\"default\":false}," +
+            "\"timeoutSeconds\":{\"type\":\"integer\",\"description\":\"Max wait (max: 600)\",\"default\":120}" +
             "},\"required\":[]}";
 
         public async Task<object> Execute(string args)

@@ -15,14 +15,12 @@ namespace UnityMcp.Tools.Scene
         public string Name => "get_canvas_info";
 
         public string Description =>
-            "Get detailed Canvas and RectTransform information for UI GameObjects. " +
-            "Returns Canvas settings, RectTransform layout data (anchors, pivot, size, position), " +
-            "and UI component details. Use get_scene_hierarchy to find Canvas GameObjects first.";
+            "Canvas and RectTransform details. For a UIDocument, lists its UI Toolkit elements with screen positions.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Button') Also accepts '#<instanceId>'.\"}," +
-            "\"includeChildren\":{\"type\":\"boolean\",\"description\":\"Also return RectTransform info for direct children. Default: false.\"}" +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path or '#<instanceId>'.\"}," +
+            "\"includeChildren\":{\"type\":\"boolean\",\"description\":\"Include direct children\"}" +
             "},\"required\":[\"gameObjectPath\"]}";
 
         public Task<object> Execute(string args)
@@ -40,6 +38,16 @@ namespace UnityMcp.Tools.Scene
                 throw new InvalidOperationException($"GameObject not found: '{parameters.GameObjectPath}'");
             }
 
+#if MCP_UITOOLKIT
+            if (go.GetComponent<UnityEngine.UIElements.UIDocument>() != null)
+            {
+                return Task.FromResult<object>(new
+                {
+                    gameObjectPath = parameters.GameObjectPath,
+                    elements = UiToolkit.UiToolkitElements.Describe(go)
+                });
+            }
+#endif
             var rectTransform = go.GetComponent<RectTransform>();
             if (rectTransform == null)
             {

@@ -15,16 +15,13 @@ namespace UnityMcp.Tools.Prefab
         public string Name => "get_prefab_component_info";
 
         public string Description =>
-            "Get detailed information about components attached to a GameObject within a Prefab asset. " +
-            "Specify the Prefab by its asset path and optionally a child path within the Prefab hierarchy. " +
-            "Returns serialized field values for each component. " +
-            "Use get_prefab_hierarchy first to find the correct child path.";
+            "Serialized field values of components in a prefab.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"assetPath\":{\"type\":\"string\",\"description\":\"Asset path to the Prefab (e.g. 'Assets/Prefabs/Player.prefab')\"}," +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Path to a child GameObject within the Prefab (e.g. 'Body/Head'). If omitted, returns components on the root GameObject.\"}," +
-            "\"componentType\":{\"type\":\"string\",\"description\":\"Filter by component type name (e.g. 'Rigidbody'). If omitted, all components are returned.\"}" +
+            "\"assetPath\":{\"type\":\"string\",\"description\":\"Prefab path\"}," +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Child path in the prefab; root if omitted\"}," +
+            "\"componentType\":{\"type\":\"string\",\"description\":\"Only this component type\"}" +
             "},\"required\":[\"assetPath\"]}";
 
         public Task<object> Execute(string args)

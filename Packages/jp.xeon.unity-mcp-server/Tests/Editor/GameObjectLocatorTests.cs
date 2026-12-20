@@ -25,6 +25,21 @@ namespace UnityMcp.Tests
         }
 
         [Test]
+        public void PathDistinguishesSiblingsWithSameName()
+        {
+            var parent = new GameObject("McpPathTest");
+            var first = new GameObject("Item");
+            var second = new GameObject("Item");
+            first.transform.SetParent(parent.transform);
+            second.transform.SetParent(parent.transform);
+
+            Assert.AreEqual("McpPathTest/Item[1]", GameObjectLocator.ToPath(second));
+            Assert.AreSame(second, GameObjectLocator.Find(GameObjectLocator.ToPath(second)));
+            Assert.AreSame(first, GameObjectLocator.Find("McpPathTest/Item"));
+            Object.DestroyImmediate(parent);
+        }
+
+        [Test]
         public void FindsByHierarchyPath()
         {
             Assert.AreSame(first, GameObjectLocator.Find("LocatorRoot/Same"));

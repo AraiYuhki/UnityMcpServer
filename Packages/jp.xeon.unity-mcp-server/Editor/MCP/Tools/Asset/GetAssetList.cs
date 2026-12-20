@@ -13,15 +13,13 @@ namespace UnityMcp.Tools.Asset
         public string Name => "get_asset_list";
 
         public string Description =>
-            "Get a list of assets in the project under a specified path. " +
-            "Supports AssetDatabase filter syntax (e.g. 't:Prefab', 't:Script name:Player', 'l:MyLabel'). " +
-            "Returns asset paths, names, and types.";
+            "List assets under a folder.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"path\":{\"type\":\"string\",\"description\":\"Root path to search under (e.g. 'Assets/Scripts'). Default: 'Assets'\",\"default\":\"Assets\"}," +
-            "\"filter\":{\"type\":\"string\",\"description\":\"AssetDatabase.FindAssets filter string (e.g. 't:Prefab', 't:Script name:Player'). Default: empty (all assets)\",\"default\":\"\"}," +
-            "\"maxCount\":{\"type\":\"integer\",\"description\":\"Maximum number of assets to return (default: 100)\",\"default\":100}" +
+            "\"path\":{\"type\":\"string\",\"description\":\"Root folder\",\"default\":\"Assets\"}," +
+            "\"filter\":{\"type\":\"string\",\"description\":\"AssetDatabase filter (e.g. 't:Prefab', 't:Script name:Player')\",\"default\":\"\"}," +
+            "\"maxCount\":{\"type\":\"integer\",\"description\":\"Max results\",\"default\":100}" +
             "},\"required\":[]}";
 
         public Task<object> Execute(string args)

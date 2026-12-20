@@ -17,14 +17,13 @@ namespace UnityMcp.Tools.Editor
         public string Name => "build_project";
 
         public string Description =>
-            "Build the Unity project for the specified platform. " +
-            "Returns build result with success/failure status and any error messages.";
+            "Build the project.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"outputPath\":{\"type\":\"string\",\"description\":\"Path for the build output (e.g. 'Builds/MyGame.exe')\"}," +
-            "\"target\":{\"type\":\"string\",\"description\":\"Build target override. If omitted, uses current active target. Values: StandaloneWindows64, StandaloneOSX, StandaloneLinux64, iOS, Android, WebGL\"}," +
-            "\"scenes\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Scene paths to include. If omitted, uses scenes from Build Settings.\"}" +
+            "\"outputPath\":{\"type\":\"string\",\"description\":\"e.g. 'Builds/Game.exe'\"}," +
+            "\"target\":{\"type\":\"string\",\"description\":\"StandaloneWindows64, StandaloneOSX, StandaloneLinux64, iOS, Android or WebGL; active target if omitted\"}," +
+            "\"scenes\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Build Settings scenes if omitted\"}" +
             "},\"required\":[\"outputPath\"]}";
 
         public Task<object> Execute(string args)

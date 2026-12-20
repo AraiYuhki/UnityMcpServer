@@ -16,17 +16,15 @@ namespace UnityMcp.Tools.Scene
         public string Name => "create_gameobject";
 
         public string Description =>
-            "Create a new empty GameObject in the current scene. " +
-            "Optionally specify a parent by hierarchy path, set tag/layer, and add components by type name. " +
-            "Use get_scene_hierarchy to find valid parent paths.";
+            "Create one GameObject in the current scene. For several objects, UI or prefab contents use build_objects.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
             "\"name\":{\"type\":\"string\",\"description\":\"Name of the new GameObject\"}," +
-            "\"parentPath\":{\"type\":\"string\",\"description\":\"Hierarchy path of the parent GameObject (e.g. 'Canvas/Panel'). If omitted, created at scene root. Also accepts '#<instanceId>'.\"}," +
-            "\"tag\":{\"type\":\"string\",\"description\":\"Tag to assign (e.g. 'Player'). Must be a tag defined in the project.\"}," +
-            "\"layer\":{\"type\":\"string\",\"description\":\"Layer name to assign (e.g. 'UI'). Must be a layer defined in the project.\"}," +
-            "\"components\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Component type names to add (e.g. ['BoxCollider','Rigidbody']).\"}" +
+            "\"parentPath\":{\"type\":\"string\",\"description\":\"Parent: path or '#<instanceId>'. Root if omitted\"}," +
+            "\"tag\":{\"type\":\"string\",\"description\":\"Existing tag\"}," +
+            "\"layer\":{\"type\":\"string\",\"description\":\"Existing layer\"}," +
+            "\"components\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Component type names\"}" +
             "},\"required\":[\"name\"]}";
 
         public Task<object> Execute(string args)

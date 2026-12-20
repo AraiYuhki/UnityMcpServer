@@ -18,13 +18,11 @@ namespace UnityMcp.Tools.Asset
         public string Name => "find_missing_references";
 
         public string Description =>
-            "Scan the current scene or a specified Prefab asset for missing (broken) references. " +
-            "Reports GameObjects and components that have fields referencing destroyed or missing assets. " +
-            "For scene files (.unity), open the scene first and use target 'scene'.";
+            "Find missing references in the current scene or a prefab.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"target\":{\"type\":\"string\",\"description\":\"Scan target. 'scene' for the current active scene, or an asset path to a Prefab (e.g. 'Assets/Prefabs/Player.prefab'). Default: 'scene'\",\"default\":\"scene\"}" +
+            "\"target\":{\"type\":\"string\",\"description\":\"'scene' or a prefab asset path\",\"default\":\"scene\"}" +
             "},\"required\":[]}";
 
         public Task<object> Execute(string args)

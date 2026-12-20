@@ -7,6 +7,10 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityMcp.Tools.Editor;
 
+#if MCP_UITOOLKIT
+using UnityMcp.Tools.UiToolkit;
+#endif
+
 namespace UnityMcp.Tools.InputSimulation
 {
     /// <summary>
@@ -21,20 +25,15 @@ namespace UnityMcp.Tools.InputSimulation
         public string Name => "simulate_ui_click";
 
         public string Description =>
-            "Click, press, release or press-and-hold a uGUI element by firing pointer events directly via " +
-            "ExecuteEvents (PlayMode only). Invokes pointer enter/down/up/click handlers (e.g. Button.onClick) " +
-            "on the target GameObject, independent of the active input backend. " +
-            "Use action 'click' for a normal click, 'hold' to keep the button pressed for holdMs while the " +
-            "player loop keeps running (e.g. a 'move forward' button), or 'press'/'release' to control the " +
-            "press state across several calls. " +
-            "Specify the GameObject by its hierarchy path from a scene root (e.g. 'Canvas/Panel/Button').";
+            "Play Mode: fire pointer events on a uGUI or UI Toolkit element.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Button') Also accepts '#<instanceId>'.\"}," +
-            "\"action\":{\"type\":\"string\",\"enum\":[\"click\",\"hold\",\"press\",\"release\"],\"description\":\"Pointer action to perform. Default: click.\"}," +
-            "\"holdMs\":{\"type\":\"integer\",\"description\":\"How long to keep the pointer pressed for action 'hold' (default: 500, max: 30000)\",\"default\":500}," +
-            "\"button\":{\"type\":\"string\",\"enum\":[\"left\",\"right\",\"middle\"],\"description\":\"Pointer button to report. Default: left.\"}" +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path or '#<instanceId>'.\"}," +
+            "\"element\":{\"type\":\"string\",\"description\":\"UI Toolkit element (name or index path) in the UIDocument at gameObjectPath\"}," +
+            "\"action\":{\"type\":\"string\",\"enum\":[\"click\",\"hold\",\"press\",\"release\"],\"description\":\"(default: click)\"}," +
+            "\"holdMs\":{\"type\":\"integer\",\"description\":\"For hold (max: 30000)\",\"default\":500}," +
+            "\"button\":{\"type\":\"string\",\"enum\":[\"left\",\"right\",\"middle\"],\"description\":\"(default: left)\"}" +
             "},\"required\":[\"gameObjectPath\"]}";
 
         public async Task<object> Execute(string args)
@@ -46,10 +45,53 @@ namespace UnityMcp.Tools.InputSimulation
 
             var parameters = ParseArgs(args);
             var target = UiSimulationUtility.RequireGameObject(parameters.GameObjectPath);
+#if MCP_UITOOLKIT
+            if (!string.IsNullOrEmpty(parameters.Element))
+            {
+                return await ClickElement(parameters, target);
+            }
+#endif
             var eventData = BuildPointerData(target, parameters.Button);
 
-            return await Dispatch(parameters, target, eventData);
+            // 離すだけの操作は、押したときに確認済み
+            var obstacle = parameters.Action == "release" ? null : UiSimulationUtility.FindObstacle(target, eventData);
+            var result = await Dispatch(parameters, target, eventData);
+            result.Warning = obstacle;
+            return result;
         }
+
+#if MCP_UITOOLKIT
+        private static async Task<SimulateUiClickResult> ClickElement(SimulateUiClickArgs parameters, GameObject target)
+        {
+            var element = UiToolkitElements.Require(target, parameters.Element);
+            var button = (int)UiSimulationUtility.ParseButton(parameters.Button);
+            var action = parameters.Action;
+            var obstacle = action == "release" ? null : UiToolkitInput.FindObstacle(element);
+            if (action is not ("click" or "hold" or "press" or "release"))
+            {
+                throw new InvalidOperationException($"Unknown action: '{action}'. Use 'click', 'hold', 'press', or 'release'.");
+            }
+
+            if (action != "release")
+            {
+                UiToolkitInput.PointerDown(element, button);
+            }
+
+            if (action == "hold")
+            {
+                await PlayerLoopDriver.HoldAsync(ResolveHoldMs(parameters.HoldMs));
+            }
+
+            if (action != "press")
+            {
+                UiToolkitInput.PointerUp(element, button);
+            }
+
+            var result = BuildResult(parameters, action, $"Sent '{action}' to UI element '{parameters.Element}'.");
+            result.Warning = obstacle;
+            return result;
+        }
+#endif
 
         private static Task<SimulateUiClickResult> Dispatch(
             SimulateUiClickArgs parameters,
@@ -175,6 +217,9 @@ namespace UnityMcp.Tools.InputSimulation
 
     internal class SimulateUiClickArgs
     {
+        [JsonProperty("element")]
+        public string Element { get; set; }
+
         [JsonProperty("gameObjectPath")]
         public string GameObjectPath { get; set; } = string.Empty;
 
@@ -204,6 +249,10 @@ namespace UnityMcp.Tools.InputSimulation
 
         [JsonProperty("message")]
         public string Message { get; set; }
+
+        /// <summary>イベントは送ったが、実際のユーザー操作では届かない場合の理由</summary>
+        [JsonProperty("warning", NullValueHandling = NullValueHandling.Ignore)]
+        public string Warning { get; set; }
     }
 }
 #endif

@@ -12,23 +12,18 @@ namespace UnityMcp.Tools.Console
         public string Name => "get_console_logs";
 
         public string Description =>
-            "Get log messages from the Unity Console (errors, warnings, and logs). " +
-            "Returns cached log entries (the latest 1000, kept across Domain Reloads), each with a monotonically increasing 'id'. " +
-            "Pass the 'nextToken' from a previous call (or from a state-transition tool result) as 'sinceToken' " +
-            "to get only the entries that appeared since then. " +
-            "Use onlyErrors/onlyExceptions to isolate problems, e.g. 'only exceptions raised by the last operation'. " +
-            "Stack traces are omitted to keep the response short; pass includeStackTrace=true (with a narrow filter) when you need them.";
+            "Console logs (latest 1000, kept across reloads). Pass a previous 'nextToken' as 'sinceToken' to get only newer entries.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
             "\"logTypes\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"Log\",\"Warning\",\"Error\",\"Assert\",\"Exception\"]}," +
-            "\"description\":\"Log types to include. If omitted, all types are returned.\"}," +
-            "\"maxCount\":{\"type\":\"integer\",\"description\":\"Maximum number of entries to return, taken from most recent (default: 100)\",\"default\":100}," +
-            "\"filter\":{\"type\":\"string\",\"description\":\"Return only entries whose message contains this string.\"}," +
-            "\"sinceToken\":{\"type\":\"integer\",\"description\":\"Return only entries whose id is greater than or equal to this token.\"}," +
-            "\"onlyErrors\":{\"type\":\"boolean\",\"description\":\"Return only Error/Exception/Assert entries (default: false)\",\"default\":false}," +
-            "\"onlyExceptions\":{\"type\":\"boolean\",\"description\":\"Return only Exception entries (default: false)\",\"default\":false}," +
-            "\"includeStackTrace\":{\"type\":\"boolean\",\"description\":\"Include the stack trace of each entry (default: false)\",\"default\":false}" +
+            "\"description\":\"All if omitted\"}," +
+            "\"maxCount\":{\"type\":\"integer\",\"description\":\"Newest N\",\"default\":100}," +
+            "\"filter\":{\"type\":\"string\",\"description\":\"Substring of the message\"}," +
+            "\"sinceToken\":{\"type\":\"integer\",\"description\":\"Only ids >= this\"}," +
+            "\"onlyErrors\":{\"type\":\"boolean\",\"description\":\"Errors, exceptions and asserts\",\"default\":false}," +
+            "\"onlyExceptions\":{\"type\":\"boolean\",\"description\":\"Exceptions only\",\"default\":false}," +
+            "\"includeStackTrace\":{\"type\":\"boolean\",\"description\":\"Include stack traces (long)\",\"default\":false}" +
             "},\"required\":[]}";
 
         public Task<object> Execute(string args)

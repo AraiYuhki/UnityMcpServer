@@ -14,13 +14,11 @@ namespace UnityMcp.Tools.Asset
         public string Name => "read_script";
 
         public string Description =>
-            "Read the content of a C# script file or any text asset in the Unity project. " +
-            "Returns the full file content. " +
-            "Use get_asset_list with filter 't:Script' to find available scripts.";
+            "Read a script or text asset.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"assetPath\":{\"type\":\"string\",\"description\":\"Asset path to the script file (e.g. 'Assets/Scripts/Player/PlayerController.cs')\"}" +
+            "\"assetPath\":{\"type\":\"string\",\"description\":\"Asset path\"}" +
             "},\"required\":[\"assetPath\"]}";
 
         public Task<object> Execute(string args)

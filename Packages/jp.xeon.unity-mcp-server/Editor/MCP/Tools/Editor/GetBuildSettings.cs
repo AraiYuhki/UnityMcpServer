@@ -14,8 +14,7 @@ namespace UnityMcp.Tools.Editor
         public string Name => "get_build_settings";
 
         public string Description =>
-            "Get the current build settings of the Unity project. " +
-            "Returns target platform, scenes in build, scripting backend, and other build configuration.";
+            "Target platform, scenes in build and scripting backend.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{},\"required\":[]}";

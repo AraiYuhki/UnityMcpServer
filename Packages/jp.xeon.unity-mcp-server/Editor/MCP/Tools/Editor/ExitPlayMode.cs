@@ -14,15 +14,11 @@ namespace UnityMcp.Tools.Editor
         public string Name => "exit_play_mode";
 
         public string Description =>
-            "Exit Play Mode in the Unity Editor. " +
-            "The editor will stop running the game and return to edit mode. " +
-            "The result summarises the console errors and exceptions recorded since the previous checkpoint, " +
-            "i.e. the ones raised while the game was running, so runtime errors cannot go unnoticed. " +
-            "Pass failOnNewError=true to make the call fail when new errors were raised.";
+            "Exit Play Mode and report console errors raised while playing.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"failOnNewError\":{\"type\":\"boolean\",\"description\":\"Fail the call if new console errors were recorded during Play Mode (default: false)\",\"default\":false}" +
+            "\"failOnNewError\":{\"type\":\"boolean\",\"description\":\"Fail if there were new errors\",\"default\":false}" +
             "},\"required\":[]}";
 
         public Task<object> Execute(string args)

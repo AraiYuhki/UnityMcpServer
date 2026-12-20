@@ -14,15 +14,13 @@ namespace UnityMcp.Tools.Scene
         public string Name => "get_scene_hierarchy";
 
         public string Description =>
-            "Get the GameObject hierarchy of the currently open scene. " +
-            "Returns a tree structure with names, paths, active state, tags, layers, and optionally component names. " +
-            "Use this to understand the scene structure before writing code or diagnosing issues.";
+            "GameObject tree of the open scene with paths and instanceIds.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"maxDepth\":{\"type\":\"integer\",\"description\":\"Maximum hierarchy depth to return. 0 for unlimited (default: 10)\",\"default\":10}," +
-            "\"includeInactive\":{\"type\":\"boolean\",\"description\":\"Include inactive GameObjects (default: true)\",\"default\":true}," +
-            "\"includeComponents\":{\"type\":\"boolean\",\"description\":\"Include component name list on each GameObject (default: false)\",\"default\":false}" +
+            "\"maxDepth\":{\"type\":\"integer\",\"description\":\"0 for unlimited\",\"default\":10}," +
+            "\"includeInactive\":{\"type\":\"boolean\",\"description\":\"Include inactive (default: true)\",\"default\":true}," +
+            "\"includeComponents\":{\"type\":\"boolean\",\"description\":\"Include component names\",\"default\":false}" +
             "},\"required\":[]}";
 
         public Task<object> Execute(string args)

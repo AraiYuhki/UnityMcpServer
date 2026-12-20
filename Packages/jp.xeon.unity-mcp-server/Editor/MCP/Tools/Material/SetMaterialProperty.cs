@@ -16,16 +16,13 @@ namespace UnityMcp.Tools.Material
         public string Name => "set_material_property";
 
         public string Description =>
-            "Set a shader property value on a Material asset. " +
-            "Use get_material_properties first to find valid property names and types. " +
-            "Supports Float, Range, Int, Color (HTML '#RRGGBB' or {r,g,b,a}), " +
-            "Vector ({x,y,z,w}), and Texture (asset path string).";
+            "Set a shader property of a material (see get_material_properties).";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"assetPath\":{\"type\":\"string\",\"description\":\"Asset path to the .mat file (e.g. 'Assets/Materials/MyMat.mat')\"}," +
-            "\"propertyName\":{\"type\":\"string\",\"description\":\"Shader property name (e.g. '_Color', '_MainTex', '_Metallic')\"}," +
-            "\"value\":{\"description\":\"Value to set. Type depends on the property: number for Float/Range/Int, string for Color (HTML) or Texture (asset path), object for Color ({r,g,b,a}) or Vector ({x,y,z,w}).\"}" +
+            "\"assetPath\":{\"type\":\"string\",\"description\":\"'.mat' path\"}," +
+            "\"propertyName\":{\"type\":\"string\",\"description\":\"e.g. '_Color'\"}," +
+            "\"value\":{\"description\":\"Number; '#RRGGBB' or {r,g,b,a}; {x,y,z,w}; or texture asset path\"}" +
             "},\"required\":[\"assetPath\",\"propertyName\",\"value\"]}";
 
         public Task<object> Execute(string args)
@@ -85,7 +82,7 @@ namespace UnityMcp.Tools.Material
             }
         }
 
-        private static ShaderPropertyType FindPropertyType(Shader shader, string propertyName)
+        internal static ShaderPropertyType FindPropertyType(Shader shader, string propertyName)
         {
             var count = shader.GetPropertyCount();
             for (var i = 0; i < count; i++)
@@ -100,7 +97,7 @@ namespace UnityMcp.Tools.Material
                 $"Shader property '{propertyName}' not found in shader '{shader.name}'");
         }
 
-        private static void ApplyValue(
+        internal static void ApplyValue(
             UnityEngine.Material material, string propertyName,
             ShaderPropertyType propertyType, JToken valueToken)
         {

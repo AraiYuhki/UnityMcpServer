@@ -13,15 +13,11 @@ namespace UnityMcp.Tools.Compile
         public string Name => "get_compile_errors";
 
         public string Description =>
-            "Get compile errors and warnings from the last compilation. " +
-            "Returns error/warning counts and detailed messages with file paths and line numbers, " +
-            "plus 'state' (idle/pending/compiling/completed) and 'isStale'. " +
-            "IMPORTANT: when isStale is true the messages are from the PREVIOUS compilation and must not be " +
-            "treated as the current result; call 'compile_and_wait' instead to get a settled result.";
+            "Errors and warnings of the last compilation. If isStale is true they are from the PREVIOUS one; use 'compile_and_wait'.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"includeWarnings\":{\"type\":\"boolean\",\"description\":\"Include warnings in addition to errors (default: true)\"}" +
+            "\"includeWarnings\":{\"type\":\"boolean\",\"description\":\"Include warnings (default: true)\"}" +
             "},\"required\":[]}";
 
         public Task<object> Execute(string args)

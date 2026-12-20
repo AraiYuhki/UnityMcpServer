@@ -15,13 +15,11 @@ namespace UnityMcp.Tools.Scene
         public string Name => "delete_gameobject";
 
         public string Description =>
-            "Delete a GameObject from the current scene by its hierarchy path. " +
-            "This operation supports undo. " +
-            "Use get_scene_hierarchy first to find the correct path.";
+            "Delete a GameObject (undoable).";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Button') Also accepts '#<instanceId>'.\"}" +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path or '#<instanceId>'.\"}" +
             "},\"required\":[\"gameObjectPath\"]}";
 
         public Task<object> Execute(string args)

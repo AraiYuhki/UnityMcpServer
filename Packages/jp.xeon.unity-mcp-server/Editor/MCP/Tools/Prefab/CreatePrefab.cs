@@ -16,19 +16,13 @@ namespace UnityMcp.Tools.Prefab
         public string Name => "create_prefab";
 
         public string Description =>
-            "Create a new Prefab asset from a GameObject in the current scene. " +
-            "By default the original scene GameObject remains unchanged (a disconnected copy is saved as the " +
-            "asset). Pass connect=true to instead behave like dragging the GameObject into the Project window: " +
-            "the scene GameObject itself becomes a connected instance of the new Prefab (blue-linked), matching " +
-            "the usual Editor 'turn into Prefab' workflow. " +
-            "Specify the source GameObject by its hierarchy path and the destination asset path for the Prefab. " +
-            "Use get_scene_hierarchy to find the correct hierarchy path.";
+            "Save a scene GameObject as a prefab.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path of the source GameObject in the scene (e.g. 'Canvas/Panel/Button') Also accepts '#<instanceId>'.\"}," +
-            "\"savePath\":{\"type\":\"string\",\"description\":\"Asset path to save the Prefab (e.g. 'Assets/Prefabs/Player.prefab'). Must end with '.prefab'.\"}," +
-            "\"connect\":{\"type\":\"boolean\",\"description\":\"If true, connect the scene GameObject to the new Prefab as an instance (like dragging into the Project window) instead of leaving it as a disconnected copy. Default: false.\",\"default\":false}" +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path or '#<instanceId>'.\"}," +
+            "\"savePath\":{\"type\":\"string\",\"description\":\"'Assets/....prefab'\"}," +
+            "\"connect\":{\"type\":\"boolean\",\"description\":\"Turn the scene object into an instance of the prefab\",\"default\":false}" +
             "},\"required\":[\"gameObjectPath\",\"savePath\"]}";
 
         public Task<object> Execute(string args)

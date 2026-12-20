@@ -4,7 +4,10 @@
     "references": [
         "GUID:0acc523941302664db1f4e527237feb3",
         "Unity.InputSystem",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.ProBuilder",
+        "Unity.ProBuilder.Editor"
     ],
     "includePlatforms": [
         "Editor"
@@ -25,6 +28,21 @@
             "name": "com.unity.ugui",
             "expression": "1.0.0",
             "define": "MCP_UGUI"
+        },
+        {
+            "name": "com.unity.modules.uielements",
+            "expression": "1.0.0",
+            "define": "MCP_UITOOLKIT"
+        },
+        {
+            "name": "com.unity.ugui",
+            "expression": "2.0.0",
+            "define": "MCP_TMP"
+        },
+        {
+            "name": "com.unity.probuilder",
+            "expression": "5.0.0",
+            "define": "MCP_PROBUILDER"
         }
     ],
     "noEngineReferences": false

@@ -15,8 +15,7 @@ namespace UnityMcp.Tools.Scene
         public string Name => "bake_navmesh";
 
         public string Description =>
-            "Bake the NavMesh for the current scene using default NavMesh settings. " +
-            "This is a synchronous operation that may take time for large scenes.";
+            "Bake the NavMesh of the current scene (synchronous).";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{},\"required\":[]}";

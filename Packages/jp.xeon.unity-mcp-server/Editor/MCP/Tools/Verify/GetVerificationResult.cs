@@ -10,8 +10,7 @@ namespace UnityMcp.Tools.Verify
         public string Name => "get_verification_result";
 
         public string Description =>
-            "Get the progress or result of the verification started by 'verify_changes'. " +
-            "While status is 'compiling' or 'testing', poll again shortly.";
+            "Progress or result of 'verify_changes'. Poll while 'compiling' or 'testing'.";
 
         public string InputSchema => "{\"type\":\"object\",\"properties\":{},\"required\":[]}";
 

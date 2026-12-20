@@ -15,15 +15,12 @@ namespace UnityMcp.Tools.Scene
         public string Name => "add_component";
 
         public string Description =>
-            "Add a component to a specified GameObject. " +
-            "Specify the component by its type name (e.g. 'Rigidbody', 'BoxCollider', 'AudioSource'). " +
-            "For custom scripts, use the full type name. " +
-            "Use get_scene_hierarchy first to find the correct GameObject path.";
+            "Add a component to a GameObject.";
 
         public string InputSchema =>
             "{\"type\":\"object\",\"properties\":{" +
-            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path from scene root (e.g. 'Canvas/Panel/Button') Also accepts '#<instanceId>'.\"}," +
-            "\"componentType\":{\"type\":\"string\",\"description\":\"Component type name (e.g. 'Rigidbody', 'BoxCollider', 'AudioSource'). For custom scripts, use the full type name.\"}" +
+            "\"gameObjectPath\":{\"type\":\"string\",\"description\":\"Hierarchy path or '#<instanceId>'.\"}," +
+            "\"componentType\":{\"type\":\"string\",\"description\":\"Type name (full name for custom scripts)\"}" +
             "},\"required\":[\"gameObjectPath\",\"componentType\"]}";
 
         public Task<object> Execute(string args)
