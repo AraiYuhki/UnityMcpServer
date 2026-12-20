@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-20
+
 ### Fixed
 - `take_screenshot` の `includeUi` で、Screen Space - Overlay の UI が手前の3Dオブジェクトに隠れることがあるのを修正
 - Editor が背面にあると `simulate_keyboard` / `simulate_mouse` がゲームに届かないことがあるのを修正（Play Mode の間だけ Input System の設定を変更し、抜けるときに戻す）
