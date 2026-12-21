@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.2.1] - 2026-12-22
+
 ### Fixed
 - `simulate_keyboard` input did not reach the game when Play Mode started with the Editor in the background (devices disabled in the background are enabled again)
 - Input sent while paused was not processed by `step_frames` and only arrived after resuming (while paused, one frame now runs unpaused and the Editor pauses again)
