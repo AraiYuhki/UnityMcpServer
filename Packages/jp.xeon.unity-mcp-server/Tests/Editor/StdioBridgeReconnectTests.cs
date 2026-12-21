@@ -24,12 +24,16 @@ namespace UnityMcp.Tests
         private TcpListener listener;
         private int port;
         private int initializeCount;
+        private bool answersStreams;
+        private string toolsList;
 
         [SetUp]
         public void SetUp()
         {
             // NUnit はクラスのインスタンスをテスト間で使い回す
             initializeCount = 0;
+            answersStreams = false;
+            toolsList = "{\"tools\":[]}";
             root = Path.Combine(Path.GetTempPath(), "UnityMcpBridge_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(Path.Combine(root, "Library", "UnityMcp"));
             Directory.CreateDirectory(Path.Combine(root, "UserSettings"));
@@ -87,6 +91,48 @@ namespace UnityMcp.Tests
             }
         }
 
+        // Editor がリロードすると通知の経路が切れる。その間の一覧は古いので、つなぎ直したら取り直させる
+        [Test]
+        public void NotifiesToolsChangedWhenTheStreamReconnects()
+        {
+            answersStreams = true;
+            StartServer();
+            using (var process = StartBridge())
+            {
+                Send(process, InitializeRequest);
+                ReadReply(process, 1);
+
+                // 偽のサーバーは通知の経路をすぐ閉じるため、つなぎ直しが起きる
+                var notice = ReadUntil(process, message => (string)message["method"] == "notifications/tools/list_changed");
+                Close(process);
+
+                Assert.IsNotNull(notice);
+            }
+        }
+
+        // つながらない間は、共有のファイルではなく、このクライアントが受け取った一覧を返す
+        [Test]
+        public void AnswersWithItsOwnToolListWhileTheEditorIsAway()
+        {
+            File.WriteAllText(Path.Combine(root, "Library", "UnityMcp", "tools-list.json"), "{\"tools\":[{\"name\":\"other_client\"}]}");
+            toolsList = "{\"tools\":[{\"name\":\"loaded_here\"}]}";
+            StartServer();
+            using (var process = StartBridge())
+            {
+                Send(process, InitializeRequest);
+                ReadReply(process, 1);
+                Send(process, "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}");
+                ReadReply(process, 2);
+
+                PointToClosedPort();
+                Send(process, "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/list\"}");
+                var reply = ReadReply(process, 3);
+                Close(process);
+
+                Assert.AreEqual("loaded_here", (string)reply["result"]["tools"][0]["name"], reply.ToString());
+            }
+        }
+
         private Process StartBridge()
         {
             var (command, args) = StdioBridge.Prepare();
@@ -105,6 +151,17 @@ namespace UnityMcp.Tests
             listener = new TcpListener(IPAddress.Loopback, port);
             listener.Start();
             new Thread(Serve) { IsBackground = true }.Start();
+        }
+
+        // Editor が閉じた状態にする。待ち受け中の別スレッドから閉じると、Mono では閉じきらずに
+        // 接続を受け付け続けることがあるため、中継プログラムが毎回読む接続先を空いているポートへ向ける
+        private void PointToClosedPort()
+        {
+            var unused = new TcpListener(IPAddress.Loopback, 0);
+            unused.Start();
+            var closedPort = ((IPEndPoint)unused.LocalEndpoint).Port;
+            unused.Stop();
+            File.WriteAllText(Path.Combine(root, "Library", "UnityMcp", "endpoint.txt"), $"http://127.0.0.1:{closedPort}/mcp/");
         }
 
         private static void Send(Process process, string json)
@@ -170,7 +227,7 @@ namespace UnityMcp.Tests
             var (method, session, body) = FakeHttp.Read(stream);
             if (method == "GET")
             {
-                FakeHttp.Write(stream, 405, string.Empty, null);
+                FakeHttp.Write(stream, answersStreams ? 200 : 405, string.Empty, null);
                 return;
             }
 
@@ -180,6 +237,12 @@ namespace UnityMcp.Tests
             {
                 initializeCount++;
                 FakeHttp.Write(stream, 200, "{\"jsonrpc\":\"2.0\",\"id\":" + id + ",\"result\":{}}", "session-" + initializeCount);
+                return;
+            }
+
+            if ((string)message["method"] == "tools/list")
+            {
+                FakeHttp.Write(stream, 200, "{\"jsonrpc\":\"2.0\",\"id\":" + id + ",\"result\":" + toolsList + "}", null);
                 return;
             }
 

@@ -16,12 +16,26 @@ namespace UnityMcp.Tools.Editor
         private const int FrameTimeoutMs = 5000;
 
         /// <summary>
-        /// プレイヤーループが次のフレームへ進むまで待機する
+        /// プレイヤーループが次のフレームへ進むまで待機する。
+        /// <para>
+        /// 一時停止中は1フレームだけ再開し、進んだら止め直す。<see cref="EditorApplication.Step"/> による
+        /// コマ送りでは Input System がキューのイベントを処理せず、注入した入力が再開するまで届かないため。
+        /// </para>
         /// </summary>
         public static async Task WaitForNextFrameAsync()
         {
             var tcs = new TaskCompletionSource<bool>();
             var startFrame = Time.frameCount;
+            var wasPaused = EditorApplication.isPaused;
+
+            void Finish()
+            {
+                EditorApplication.update -= OnUpdate;
+                if (wasPaused && EditorApplication.isPlaying)
+                {
+                    EditorApplication.isPaused = true;
+                }
+            }
 
             void OnUpdate()
             {
@@ -31,15 +45,14 @@ namespace UnityMcp.Tools.Editor
                     return;
                 }
 
-                EditorApplication.update -= OnUpdate;
+                Finish();
                 tcs.TrySetResult(true);
             }
 
             EditorApplication.update += OnUpdate;
-            if (EditorApplication.isPaused)
+            if (wasPaused)
             {
-                // 一時停止中はコマ送りしないとフレームが進まない
-                EditorApplication.Step();
+                EditorApplication.isPaused = false;
             }
 
             EditorApplication.QueuePlayerLoopUpdate();
@@ -50,7 +63,7 @@ namespace UnityMcp.Tools.Editor
                 return;
             }
 
-            EditorApplication.update -= OnUpdate;
+            Finish();
             throw new TimeoutException(
                 "Timed out waiting for the player loop to advance. Is Play Mode running and the editor not throttled?");
         }

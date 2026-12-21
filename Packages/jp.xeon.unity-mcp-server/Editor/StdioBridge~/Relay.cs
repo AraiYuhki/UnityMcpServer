@@ -16,6 +16,7 @@ internal sealed class Relay
     private readonly SemaphoreSlim connecting = new SemaphoreSlim(1, 1);
     private RpcMessage initialize;
     private int watching;
+    private bool hasOpenedStream;
 
     public Relay(EditorConnection editor, OfflineReplies offline, MessageWriter output)
     {
@@ -189,6 +190,7 @@ internal sealed class Relay
                     return;
                 }
 
+                NotifyIfReconnected(response);
                 using (var reader = new StreamReader(await response.Content.ReadAsStreamAsync()))
                 {
                     string line;
@@ -203,6 +205,23 @@ internal sealed class Relay
         {
             // Editor の再起動中など。Watch が少し待ってつなぎ直す
         }
+    }
+
+    // 通知の経路がつなぎ直されたのは、Editor が再起動していた（リロード中など）ということ。
+    // その間の tools/list には覚えておいた一覧で答えているため、クライアントに取り直させる
+    private void NotifyIfReconnected(HttpResponseMessage response)
+    {
+        if (!response.IsSuccessStatusCode)
+        {
+            return;
+        }
+
+        if (hasOpenedStream)
+        {
+            output.Write(ToolsChanged);
+        }
+
+        hasOpenedStream = true;
     }
 
     private async Task WriteResponse(RpcMessage message, HttpResponseMessage response)
