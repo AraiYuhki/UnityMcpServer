@@ -3,9 +3,14 @@ using System.IO;
 using System.Text.Json;
 
 /// <summary>Editor につながらない間の応答を作る。前回のツール一覧を覚えておき、つながらない間も一覧を返す</summary>
+/// <remarks>
+/// ファイルは同じプロジェクトにつなぐ全クライアントで共有されるため、ほかのクライアントの一覧が入っていることがある。
+/// このクライアントが受け取った一覧があればそちらを返し、ファイルは起動直後で一覧をまだ持たないときだけ使う。
+/// </remarks>
 internal sealed class OfflineReplies
 {
     private readonly string toolsPath;
+    private volatile string rememberedTools;
 
     public OfflineReplies(string projectRoot)
     {
@@ -21,7 +26,8 @@ internal sealed class OfflineReplies
             {
                 if (document.RootElement.TryGetProperty("result", out var result))
                 {
-                    File.WriteAllText(toolsPath, result.GetRawText());
+                    rememberedTools = result.GetRawText();
+                    File.WriteAllText(toolsPath, rememberedTools);
                 }
             }
         }
@@ -72,6 +78,11 @@ internal sealed class OfflineReplies
 
     private string LoadTools()
     {
+        if (rememberedTools != null)
+        {
+            return rememberedTools;
+        }
+
         try
         {
             return File.ReadAllText(toolsPath);

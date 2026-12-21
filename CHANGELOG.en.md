@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- `simulate_keyboard` input did not reach the game when Play Mode started with the Editor in the background (devices disabled in the background are enabled again)
+- Input sent while paused was not processed by `step_frames` and only arrived after resuming (while paused, one frame now runs unpaused and the Editor pauses again)
+- The stdio bridge answered `tools/list` during a domain reload with another client's or an older list, so tools added with `load_tools` stayed missing (it now answers with the list it received and sends `notifications/tools/list_changed` after reconnecting)
+
 ## [3.2.0] - 2026-12-21
 
 ### Added

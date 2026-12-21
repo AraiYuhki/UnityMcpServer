@@ -1,6 +1,7 @@
 #if MCP_INPUT_SYSTEM
 using System.Collections;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
@@ -50,6 +51,57 @@ namespace UnityMcp.PlayModeTests
             yield return invoker.Invoke(new SimulateKeyboard(), new { keys = new[] { "Space" } });
             yield return null;
 
+            Assert.AreEqual(1, probe.SpacePresses);
+        }
+
+        // Editor が背面のまま Play Mode に入ると、既定の設定でキーボードが無効にされる
+        [UnityTest]
+        public IEnumerator KeyboardReachesTheGameAfterBeingDisabledInTheBackground()
+        {
+            var keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+            InputSystem.DisableDevice(keyboard);
+
+            yield return invoker.Invoke(new SimulateKeyboard(), new { keys = new[] { "Space" } });
+            yield return null;
+
+            Assert.IsTrue(keyboard.enabled);
+            Assert.AreEqual(1, probe.SpacePresses);
+        }
+
+        // 一時停止中も入力は届き、一時停止は保たれる。
+        // テストのコルーチンは一時停止中に進まないため、ツールの呼び出しと再開は Editor の更新から行う
+        [UnityTest]
+        public IEnumerator KeyboardTapWhilePausedReachesTheGame()
+        {
+            var stayedPaused = false;
+            var resumed = false;
+            System.Threading.Tasks.Task<object> task = null;
+
+            void Drive()
+            {
+                if (task == null)
+                {
+                    task = EditorApplication.isPaused ? new SimulateKeyboard().Execute("{\"keys\":[\"Space\"]}") : null;
+                    return;
+                }
+
+                if (!task.IsCompleted)
+                {
+                    return;
+                }
+
+                EditorApplication.update -= Drive;
+                stayedPaused = EditorApplication.isPaused;
+                EditorApplication.isPaused = false;
+                resumed = true;
+            }
+
+            EditorApplication.isPaused = true;
+            EditorApplication.update += Drive;
+            yield return new WaitUntil(() => resumed);
+
+            task.GetAwaiter().GetResult();
+            Assert.IsTrue(stayedPaused);
             Assert.AreEqual(1, probe.SpacePresses);
         }
 
