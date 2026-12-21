@@ -25,7 +25,23 @@ Unity Editor の中で動く [MCP](https://modelcontextprotocol.io/)（Model Con
 
 ## クイックスタート
 
-**1. インストール。** Unity で `Window` > `Package Manager` > `+` > `Add package from git URL...` を選び、次を入力します。
+**1. インストール。** 次のどちらかで導入します。
+
+**OpenUPM から（おすすめ）**: Package Manager で更新を確認できます。
+
+1. `Edit` > `Project Settings` > `Package Manager` の `Scoped Registries` に次を追加して保存します
+
+   | 項目 | 値 |
+   |---|---|
+   | Name | `OpenUPM` |
+   | URL | `https://package.openupm.com` |
+   | Scope(s) | `jp.xeon` |
+
+2. `Window` > `Package Manager` > `+` > `Install package by name...` を選び、`jp.xeon.unity-mcp-server` を入力します
+
+[openupm-cli](https://github.com/openupm/openupm-cli) を使う場合は、プロジェクトのフォルダで `openupm add jp.xeon.unity-mcp-server` を実行するだけです。
+
+**Git URL から**: `Window` > `Package Manager` > `+` > `Install package from git URL...` を選び、次を入力します。
 
 ```
 https://github.com/AraiYuhki/UnityMcpServer.git?path=Packages/jp.xeon.unity-mcp-server

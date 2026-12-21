@@ -25,7 +25,23 @@ An [MCP](https://modelcontextprotocol.io/) server that runs inside the Unity Edi
 
 ## Quick start
 
-**1. Install.** In Unity, open `Window` > `Package Manager` > `+` > `Add package from git URL...` and enter:
+**1. Install.** Use either of the following.
+
+**From OpenUPM (recommended)**: the Package Manager shows you when an update is available.
+
+1. In `Edit` > `Project Settings` > `Package Manager`, add this under `Scoped Registries` and save
+
+   | Field | Value |
+   |---|---|
+   | Name | `OpenUPM` |
+   | URL | `https://package.openupm.com` |
+   | Scope(s) | `jp.xeon` |
+
+2. Open `Window` > `Package Manager` > `+` > `Install package by name...` and enter `jp.xeon.unity-mcp-server`
+
+With [openupm-cli](https://github.com/openupm/openupm-cli), just run `openupm add jp.xeon.unity-mcp-server` in the project folder.
+
+**From a git URL**: open `Window` > `Package Manager` > `+` > `Install package from git URL...` and enter:
 
 ```
 https://github.com/AraiYuhki/UnityMcpServer.git?path=Packages/jp.xeon.unity-mcp-server

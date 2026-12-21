@@ -10,7 +10,7 @@ An MCP server that runs inside the Unity Editor, so that AI agents can edit, ver
 
 ## 導入 / Install
 
-`Window` > `Package Manager` > `+` > `Add package from git URL...`
+OpenUPM: `https://package.openupm.com`（Scope: `jp.xeon`）から `jp.xeon.unity-mcp-server` / Git URL: `Window` > `Package Manager` > `+` > `Install package from git URL...`
 
 ```
 https://github.com/AraiYuhki/UnityMcpServer.git?path=Packages/jp.xeon.unity-mcp-server

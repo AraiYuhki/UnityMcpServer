@@ -9,16 +9,37 @@ AI アシスタントやビルドシステムなど、外部ツールとの連�
 
 ## インストール
 
-### Package Manager UI
+### OpenUPM（おすすめ）
+
+`Edit` > `Project Settings` > `Package Manager` の `Scoped Registries` に、Name `OpenUPM`、URL `https://package.openupm.com`、Scope(s) `jp.xeon` を追加します。その後、`Window` > `Package Manager` > `+` > `Install package by name...` で `jp.xeon.unity-mcp-server` を入力します。
+
+`manifest.json` に直接書く場合は次のとおりです。
+
+```json
+{
+  "scopedRegistries": [
+    {
+      "name": "OpenUPM",
+      "url": "https://package.openupm.com",
+      "scopes": ["jp.xeon"]
+    }
+  ],
+  "dependencies": {
+    "jp.xeon.unity-mcp-server": "3.1.0"
+  }
+}
+```
+
+### Git URL（Package Manager UI）
 
 1. `Window` > `Package Manager` を開く
-2. `+` > `Add package from git URL...` を選択
+2. `+` > `Install package from git URL...` を選択
 3. 以下のURLを入力：
    ```
    https://github.com/AraiYuhki/UnityMcpServer.git?path=Packages/jp.xeon.unity-mcp-server
    ```
 
-### manifest.json
+### Git URL（manifest.json）
 
 ```json
 {
