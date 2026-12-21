@@ -9,10 +9,25 @@ namespace UnityMcp.Handlers
 {
     public class ToolsCallHandler
     {
+        // セッションを持たない方式では null
+        private readonly McpSession session;
+
+        public ToolsCallHandler(McpSession session = null)
+        {
+            this.session = session;
+        }
+
         public async Task<JsonRpcResponse> Handle(JsonRpcRequest request)
         {
             var toolName = request.Params?.Value<string>("name");
             var arguments = request.Params?["arguments"];
+            if (toolName == ToolLoading.CallToolName)
+            {
+                // call_tool は中身のツールとして扱う
+                toolName = arguments?.Value<string>("name");
+                arguments = arguments?["arguments"];
+            }
+
             var argumentsJson = arguments?.ToString(Formatting.None) ?? "{}";
 
             if (ShouldRejectAsBusy(toolName))
@@ -31,11 +46,13 @@ namespace UnityMcp.Handlers
             return JsonRpcResponse.Success(request.Id, callToolResult);
         }
 
-        private static async Task<CallToolResult> ExecuteTool(string toolName, string argumentsJson)
+        private async Task<CallToolResult> ExecuteTool(string toolName, string argumentsJson)
         {
             try
             {
-                var result = await McpToolRouter.Execute(toolName, argumentsJson);
+                var result = toolName == ToolLoading.LoadToolName
+                    ? await new Tools.Meta.LoadTools().Execute(argumentsJson, session?.SessionId)
+                    : await McpToolRouter.Execute(toolName, argumentsJson);
                 if (result is CallToolResult directResult)
                 {
                     return directResult;

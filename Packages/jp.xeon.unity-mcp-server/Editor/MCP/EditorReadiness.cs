@@ -22,7 +22,8 @@ namespace UnityMcp
             "get_console_logs",
             "get_play_mode_state",
             "get_editmode_test_results",
-            "get_playmode_test_results"
+            "get_playmode_test_results",
+            "load_tools"
         };
 
         /// <summary>

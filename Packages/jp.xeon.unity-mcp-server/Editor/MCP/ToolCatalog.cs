@@ -23,6 +23,11 @@ namespace UnityMcp
 
         static ToolCatalog()
         {
+            Add("tools", Effect.ReadOnly, "load_tools");
+            Add("tools", Effect.Destructive, "call_tool");
+            Add("package", Effect.Destructive, "manage_packages");
+            Add("profiling", Effect.ReadOnly, "profile_frames");
+            Add("docs", Effect.ReadOnly, "lookup_api");
             Add("code", Effect.Destructive, "execute_csharp");
             Add("menu", Effect.Destructive, "execute_menu_item");
             Add("runtime", Effect.ReadOnly, "get_runtime_value", "wait_for", "get_interactables");
@@ -40,15 +45,17 @@ namespace UnityMcp
             Add("scene", Effect.Additive, "create_gameobject", "duplicate_gameobject", "add_component");
             Add("scene", Effect.Destructive,
                 "delete_gameobject", "move_gameobject", "remove_component", "set_component_property",
-                "set_rect_transform", "build_objects", "open_scene", "save_scene", "save_scene_as", "bake_navmesh");
+                "set_rect_transform", "build_objects", "open_scene", "save_scene", "save_scene_as", "bake_navmesh", "bake_lighting");
             Add("prefab", Effect.ReadOnly, "get_prefab_hierarchy", "get_prefab_component_info");
             Add("prefab", Effect.Destructive, "create_prefab", "set_prefab_component_property");
-            Add("asset", Effect.ReadOnly, "get_asset_list", "find_missing_references", "read_script");
+            Add("asset", Effect.ReadOnly, "get_asset_list", "find_missing_references", "read_script", "validate_script", "get_asset_properties");
+            Add("asset", Effect.Destructive, "edit_script", "set_asset_properties");
             Add("asset", Effect.Additive, "import_asset");
             Add("asset", Effect.Destructive, "create_script", "create_asset", "create_material", "create_sprite", "move_asset", "delete_asset");
             Add("material", Effect.ReadOnly, "get_material_properties");
             Add("material", Effect.Destructive, "set_material_property");
             Add("animation", Effect.ReadOnly, "get_animator_parameters", "get_animation_clips");
+            Add("animation", Effect.Destructive, "create_animation_clip", "create_animator_controller");
             Add("playmode", Effect.ReadOnly, "get_play_mode_state");
             Add("playmode", Effect.Additive, "enter_play_mode", "exit_play_mode", "step_frames",
                 "set_time_control");

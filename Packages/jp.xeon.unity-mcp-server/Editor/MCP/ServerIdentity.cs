@@ -17,6 +17,8 @@ namespace UnityMcp
             "prefab assets, make materials and simple sprites with create_material and create_sprite, then save. " +
             "Write scripts for behaviour, not to spawn or lay out objects that could be placed in a scene or prefab " +
             "(instantiate prefabs at runtime only for things created during play). " +
+            "Only common tools are listed at first: use load_tools for tests, prefabs, assets, input, automation and more. " +
+            "Before using an unfamiliar Unity API, check it with lookup_api; check script changes with validate_script. " +
             "After editing scripts, call verify_changes. For Play Mode testing use get_interactables, run_scenario and run_monkey_test.";
 
         /// <summary>

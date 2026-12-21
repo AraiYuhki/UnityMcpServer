@@ -12,6 +12,8 @@ namespace UnityMcp
         private PingHandler pingHandler;
         private ToolsListHandler toolsListHandler;
         private ToolsCallHandler toolsCallHandler;
+        private readonly ResourcesHandler resourcesHandler = new();
+        private readonly PromptsHandler promptsHandler = new();
 
         public McpSession Session => session;
 
@@ -21,8 +23,8 @@ namespace UnityMcp
             initializeHandler = new InitializeHandler();
             initializedHandler = new InitializedHandler();
             pingHandler = new PingHandler();
-            toolsListHandler = new ToolsListHandler();
-            toolsCallHandler = new ToolsCallHandler();
+            toolsListHandler = new ToolsListHandler(session);
+            toolsCallHandler = new ToolsCallHandler(session);
         }
 
         public async Task<JsonRpcResponse> RouteAsync(JsonRpcRequest request)
@@ -45,6 +47,14 @@ namespace UnityMcp
                     return toolsListHandler.Handle(request);
                 case "tools/call":
                     return await toolsCallHandler.Handle(request);
+                case "resources/list":
+                    return resourcesHandler.List(request);
+                case "resources/read":
+                    return await resourcesHandler.Read(request);
+                case "prompts/list":
+                    return promptsHandler.List(request);
+                case "prompts/get":
+                    return promptsHandler.Get(request);
                 default:
                     return CreateMethodNotFoundError(request);
             }

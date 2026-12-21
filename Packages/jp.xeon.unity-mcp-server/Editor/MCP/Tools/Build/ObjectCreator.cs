@@ -30,6 +30,10 @@ namespace UnityMcp.Tools.Build
             Factories["PointLight"] = _ => CreateLight(LightType.Point);
             Factories["SpotLight"] = _ => CreateLight(LightType.Spot);
             Factories["Sprite"] = _ => new GameObject("Sprite", typeof(SpriteRenderer));
+            Factories["ParticleSystem"] = _ => CreateParticles();
+            Factories["AudioSource"] = _ => new GameObject("Audio Source", typeof(AudioSource));
+            Factories["ReflectionProbe"] = _ => new GameObject("Reflection Probe", typeof(ReflectionProbe));
+            Factories["LightProbeGroup"] = _ => new GameObject("Light Probe Group", typeof(LightProbeGroup));
 #if MCP_UGUI
             UiControlFactory.Register(Factories);
 #endif
@@ -91,6 +95,28 @@ namespace UnityMcp.Tools.Build
             }
 
             return go;
+        }
+
+        // メニューの GameObject > Effects > Particle System と同じく、上向きに放出し既定の素材を付ける
+        private static GameObject CreateParticles()
+        {
+            var go = new GameObject("Particle System");
+            go.AddComponent<ParticleSystem>();
+            go.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = DefaultParticleMaterial();
+            return go;
+        }
+
+        private static UnityEngine.Material DefaultParticleMaterial()
+        {
+            var pipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
+            if (pipeline != null && pipeline.GetType().Name.Contains("Universal"))
+            {
+                return AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(
+                    "Packages/com.unity.render-pipelines.universal/Runtime/Materials/ParticlesUnlit.mat");
+            }
+
+            return AssetDatabase.GetBuiltinExtraResource<UnityEngine.Material>("Default-ParticleSystem.mat");
         }
 
         private static string MissingPackageHint(string kind)

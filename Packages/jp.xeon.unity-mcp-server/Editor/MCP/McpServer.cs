@@ -77,12 +77,12 @@ namespace UnityMcp
             Stop();
             // 手動の再起動では、切り替えていたポートを忘れて設定のポートから試し直す
             McpSessionPort.Forget();
-            Start();
+            Start(true);
             EditorApplication.quitting += Stop;
             AssemblyReloadEvents.beforeAssemblyReload += StopForReload;
         }
 
-        private static void Start()
+        private static void Start(bool waitForPreferredPort = false)
         {
             try
             {
@@ -93,7 +93,7 @@ namespace UnityMcp
                 McpToolRouter.Initialize();
 
                 var preferredPort = McpSessionPort.Resolve(configuredPort);
-                listener = McpListenerFactory.Start(preferredPort, out var port);
+                listener = McpListenerFactory.Start(preferredPort, out var port, waitForPreferredPort);
                 McpSessionPort.Remember(configuredPort, port);
                 if (port != configuredPort)
                 {
@@ -104,8 +104,10 @@ namespace UnityMcp
                 thread.IsBackground = true;
                 thread.Start();
                 listeningPort = port;
+                Auth.Clients.StdioBridge.WriteEndpoint(port);
                 McpClientRegistrar.RegisterIfChanged();
                 McpClientConfigurator.SyncConfigured();
+                Auth.Clients.StdioClients.SyncConfigured();
 
                 Debug.Log($"[MCP] Server started on http://localhost:{port}/mcp/");
             }
@@ -465,18 +467,21 @@ namespace UnityMcp
             }
 
             AddSessionHeader(ctx, router.Session);
-            KeepSseConnectionAlive(ctx.Response);
+            KeepSseConnectionAlive(ctx.Response, router.Session.SessionId);
         }
 
-        private static void KeepSseConnectionAlive(HttpListenerResponse response)
+        // サーバーからの通知（ツール一覧の変更など）はこのストリームで送る
+        private static void KeepSseConnectionAlive(HttpListenerResponse response, string sessionId)
         {
             var writer = new SseWriter(response);
+            SessionStreams.Register(sessionId, writer);
             try
             {
                 WaitWhileListening();
             }
             finally
             {
+                SessionStreams.Unregister(sessionId, writer);
                 TryCloseWriter(writer);
             }
         }

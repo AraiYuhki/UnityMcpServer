@@ -6,6 +6,12 @@ namespace UnityMcp.Models
     {
         [JsonProperty("tools")]
         public ToolsCapability Tools { get; set; }
+
+        [JsonProperty("resources", NullValueHandling = NullValueHandling.Ignore)]
+        public object Resources { get; set; }
+
+        [JsonProperty("prompts", NullValueHandling = NullValueHandling.Ignore)]
+        public object Prompts { get; set; }
     }
 
     public class ToolsCapability

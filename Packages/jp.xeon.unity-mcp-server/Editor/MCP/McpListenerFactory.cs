@@ -9,9 +9,23 @@ namespace UnityMcp
     /// </summary>
     public static class McpListenerFactory
     {
-        public static HttpListener Start(int preferredPort, out int port)
+        /// <param name="waitForPreferred">直前に自分で閉じたポートを使い直すときに true。閉じた直後はまだ使えないことがある</param>
+        public static HttpListener Start(int preferredPort, out int port, bool waitForPreferred = false)
         {
-            if (TryStart(preferredPort, out var listener, out var error))
+            var attempts = waitForPreferred ? 10 : 1;
+            HttpListener listener = null;
+            string error = null;
+            for (var i = 0; i < attempts && listener == null; i++)
+            {
+                if (i > 0)
+                {
+                    System.Threading.Thread.Sleep(200);
+                }
+
+                TryStart(preferredPort, out listener, out error);
+            }
+
+            if (listener != null)
             {
                 port = preferredPort;
                 return listener;

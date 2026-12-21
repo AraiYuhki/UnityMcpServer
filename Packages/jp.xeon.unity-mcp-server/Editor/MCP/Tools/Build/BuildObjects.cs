@@ -28,7 +28,7 @@ namespace UnityMcp.Tools.Build
             "\"path\":{\"type\":\"string\",\"description\":\"Or change an existing one ('' is the prefab root)\"}," +
             "\"delete\":{\"type\":\"boolean\"}," +
             "\"kind\":{\"type\":\"string\",\"description\":\"Empty (default), Cube, Sphere, Capsule, Cylinder, Plane, Quad, Camera, DirectionalLight, " +
-            "PointLight, SpotLight, Sprite, Canvas, Panel, Image, Text, Button, Toggle, Slider, InputField, Dropdown, ScrollView, ProBuilder\"}," +
+            "PointLight, SpotLight, Sprite, ParticleSystem (module paths like InitialModule.startLifetime.scalar), AudioSource, ReflectionProbe, LightProbeGroup, Canvas, Panel, Image, Text, Button, Toggle, Slider, InputField, Dropdown, ScrollView, ProBuilder\"}," +
             "\"prefab\":{\"type\":\"string\",\"description\":\"Instantiate this prefab instead\"}," +
             "\"position\":{\"type\":\"object\",\"description\":\"Local {x,y,z}\"},\"rotation\":{\"type\":\"object\",\"description\":\"Euler\"},\"scale\":{\"type\":\"object\"}," +
             "\"rect\":{\"type\":\"object\",\"description\":\"UI: anchorMin, anchorMax, pivot, anchoredPosition, sizeDelta as {x,y}\"}," +

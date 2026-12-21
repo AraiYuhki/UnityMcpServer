@@ -1,10 +1,32 @@
 # Changelog
 
+日本語 | [English](https://github.com/AraiYuhki/UnityMcpServer/blob/master/CHANGELOG.en.md)
+
 このプロジェクトに対するすべての重要な変更はこのファイルに記録されます。
 
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に基づいています。
 
 ## [Unreleased]
+
+### Changed
+- **挙動の変更**: `tools/list` は最初によく使う19ツールだけを返す（ツール定義が約44,000→約14,000文字）。残りは `load_tools` で分類ごとに読み込み、`notifications/tools/list_changed` で通知する。一覧を更新しないクライアントは `call_tool` で呼べる。従来どおり全部を返すには設定アセットの **List All Tools** をオンにする
+- `initialize` の `capabilities.tools.listChanged` を `true` にした
+- `read_script` が内容のハッシュ（`hash`）を返す
+
+### Added
+- `edit_script`（文字列の置き換え。既定では先にコンパイルし、エラーがあれば保存しない）と `validate_script`（ドメインリロードなしでアセンブリごとコンパイル）
+- `lookup_api`: この Editor に実在する型とメンバーを、シグネチャと `[Obsolete]` の説明付きで返す。`docs: true` でこのバージョンのスクリプトリファレンスも取得する
+- `manage_packages`: パッケージの一覧・検索・追加・削除
+- `get_asset_properties` / `set_asset_properties`: 任意のアセットと `ProjectSettings/*.asset` の値の読み書き
+- `create_animation_clip` / `create_animator_controller`
+- `bake_lighting`: ライトマップ・プローブのベイク
+- `profile_frames`: Play Mode のフレームを記録して、フレーム時間・描画数・GC 割り当て・重い処理を返す
+- `build_objects` の `kind` に ParticleSystem、AudioSource、ReflectionProbe、LightProbeGroup を追加
+- MCP の resources（`unity://project` など4つ）と prompts（`fix_compile_errors` `build_scene` `playtest` `profile`）
+- stdio で接続するクライアント用の中継プログラム（Unity 同梱の .NET でビルド）。`Tools/Setup MCP Client/Claude Desktop` と `Tools/Copy MCP Client Config (stdio)`。Editor を開く前にクライアントを起動しても、開いた時点で自動でつながる
+
+### Fixed
+- `Tools/Restart MCP Server` の直後に設定のポートを使えず、別のポートで起動することがあった
 
 ## [3.0.0] - 2026-12-20
 

@@ -107,12 +107,17 @@ namespace UnityMcp.Tools.Asset
         [JsonProperty("content")]
         public string Content { get; private set; }
 
+        /// <summary>edit_script の expectedHash に渡す</summary>
+        [JsonProperty("hash")]
+        public string Hash { get; private set; }
+
         public ReadScriptResult(string assetPath, string fileName, int lineCount, string content)
         {
             AssetPath = assetPath;
             FileName = fileName;
             LineCount = lineCount;
             Content = content;
+            Hash = Script.ScriptText.Hash(content);
         }
     }
 }

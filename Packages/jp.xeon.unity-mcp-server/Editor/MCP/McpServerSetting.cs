@@ -26,6 +26,13 @@ namespace UnityMcp
         public IReadOnlyList<string> DisabledTools => disabledTools ?? new string[0];
 
         /// <summary>
+        /// 全ツールを最初から一覧に載せる。オフなら、よく使うものだけを載せ、残りは load_tools で読み込む。
+        /// </summary>
+        [SerializeField] private bool listAllTools;
+
+        public bool ListAllTools => listAllTools;
+
+        /// <summary>
         /// プロジェクト内の設定アセットを返す。無ければnull。
         /// </summary>
         public static McpServerSetting LoadFromProject()

@@ -132,10 +132,17 @@ MCP 2026-07-28（`initialize` とセッションを持たない方式）と、20
 
 ### 組み込みツール
 
+全78ツールです。最初に `tools/list` で返すのは、よく使う19ツールだけです。残りは `load_tools`（分類名かツール名の配列）で読み込むと、そのセッションの一覧に加わり、GET のイベントストリームに `notifications/tools/list_changed` を送ります。一覧を更新しないクライアントは、`call_tool`（`name` と `arguments`）で呼べます。一覧に無いツールも `tools/call` で直接呼べます。設定アセットの **List All Tools** をオンにすると、最初から全ツールを返します。
+
 | 分類 | ツール名 | 説明 |
 |------|---------|------|
 | 検証 | `verify_changes` / `get_verification_result` | コンパイル→テスト→Consoleエラー確認をまとめて実行し、判定を返す。`verdict` が `passed` のときだけ成功 |
+| ツール | `load_tools` / `call_tool` | 分類かツール名でツールを読み込む。名前を指定して任意のツールを呼ぶ |
 | コード | `execute_csharp` | C#コードを実行（既定は無効） |
+| コード | `edit_script` / `validate_script` | スクリプトの一部を置き換える（既定では先にコンパイルし、エラーがあれば保存しない。`read_script` の `hash` を `expectedHash` に渡すと、読んだ後の変更を検出）。ドメインリロードなしでアセンブリごとコンパイルする（ソースジェネレーターは実行しない） |
+| ドキュメント | `lookup_api` | この Editor に読み込まれている型とメンバーを、シグネチャ・`[Obsolete]` の説明・スクリプトリファレンスの URL 付きで返す。`docs: true` を付けると、Unity の型ならこのバージョンのスクリプトリファレンス（docs.unity.com の Markdown）を取得する。外部への通信はこの場合だけ |
+| パッケージ | `manage_packages` | パッケージの一覧・検索・追加（名前、`名前@バージョン`、Git URL、`file:`）・削除 |
+| プロファイル | `profile_frames` | Play Mode のフレームを記録し、フレーム時間（平均・p95・最大）、描画数、GC 割り当て、メモリ、自己時間の長い処理を返す |
 | 状態 | `check_status` | サーバーの稼働状態とコンパイル状態を確認 |
 | テスト | `run_editmode_tests` / `run_playmode_tests` | テストの実行を開始。名前・カテゴリ・アセンブリでの絞り込み、前回失敗分、git差分に関連する分のみの実行が可能 |
 | テスト | `get_editmode_test_results` / `get_playmode_test_results` | テスト結果を取得 |
@@ -147,14 +154,16 @@ MCP 2026-07-28（`initialize` とセッションを持たない方式）と、20
 | シーン | `create_gameobject` / `delete_gameobject` / `duplicate_gameobject` / `move_gameobject` | GameObjectの作成・削除・複製・移動 |
 | シーン | `add_component` / `remove_component` / `set_component_property` / `set_rect_transform` | コンポーネントの追加・削除・値の設定 |
 | シーン | `build_objects` | シーンやプレハブの中に、複数のオブジェクトを1回で作成・変更・削除。失敗時は何も変更しない |
-| シーン | `raycast` / `bake_navmesh` / `take_screenshot` | レイキャスト・NavMeshのベイク・画面の撮影 |
+| シーン | `raycast` / `bake_navmesh` / `bake_lighting` / `take_screenshot` | レイキャスト・NavMeshやライトのベイク（完了まで待つ）・画面の撮影 |
 | Prefab | `create_prefab` / `get_prefab_hierarchy` / `get_prefab_component_info` / `set_prefab_component_property` | Prefabの作成・参照・編集 |
 | アセット | `get_asset_list` / `find_missing_references` | アセット一覧の取得・Missing Referenceの検索 |
 | アセット | `create_script` / `read_script` | C#スクリプトの作成・読み取り（`create_script` は `overwrite=true` のときだけ上書き） |
 | アセット | `create_sprite` / `create_material` | 単純なスプライトの作成（四角形は9スライス）、レンダーパイプラインに合ったマテリアルの作成 |
 | アセット | `create_asset` / `move_asset` / `delete_asset` / `import_asset` | アセットの作成・移動・削除・再インポート |
+| アセット | `get_asset_properties` / `set_asset_properties` | 任意のアセット（サブアセットは型名で選ぶ、`ProjectSettings/*.asset` も可）のシリアライズされた値の読み書き。1つでも失敗したら何も変えない |
 | マテリアル | `get_material_properties` / `set_material_property` | マテリアルの参照・編集 |
 | アニメーション | `get_animator_parameters` / `get_animation_clips` | Animatorのパラメータ・クリップを取得 |
+| アニメーション | `create_animation_clip` / `create_animator_controller` | キーフレームからクリップを作成（値、またはスプライトなど参照の切り替え）。パラメータ・ステート・遷移（`Any` から可）を持つコントローラーを作成。上書きしても GUID は変わらない |
 | PlayMode | `enter_play_mode` / `exit_play_mode` / `get_play_mode_state` / `step_frames` | PlayModeの開始・終了・状態取得・コマ送り |
 | PlayMode | `set_time_control` | 一時停止と時間の倍率の変更。停止中は `step_frames` で1フレームずつ進められる |
 | 実行時 | `get_runtime_value` | 非シリアライズや private を含むフィールド・プロパティの読み取り |
@@ -168,6 +177,23 @@ MCP 2026-07-28（`initialize` とセッションを持たない方式）と、20
 | 入力 | `simulate_gamepad` / `simulate_touch` / `simulate_ui_gesture` | ゲームパッド、タップ・スワイプ・ピンチ、ホバー・ダブルクリック・ホイール |
 | 編集 | `undo` / `redo` | 元に戻す・やり直し |
 | ビルド | `get_build_settings` / `build_project` | ビルド設定の取得・ビルド |
+
+### resources と prompts
+
+| 種類 | 名前 | 内容 |
+|------|------|------|
+| resource | `unity://project` | Unity のバージョン、レンダーパイプライン、開いているシーン、直接依存のパッケージ |
+| resource | `unity://scene/hierarchy` | 開いているシーンの階層（3階層まで） |
+| resource | `unity://console/errors` | 最近のエラーと例外 |
+| resource | `unity://compile` | コンパイルのエラーと警告 |
+| prompt | `fix_compile_errors` | コンパイルエラーを直し、`verify_changes` が通るまで繰り返す |
+| prompt | `build_scene` | 指定した内容を `build_objects` でシーンに組み立てる |
+| prompt | `playtest` | モンキーテストで遊び、見つかったエラーを報告する |
+| prompt | `profile` | `profile_frames` で重い箇所を探し、改善案を出す |
+
+### stdio で接続するクライアント
+
+Claude Desktop など、ローカルのサーバーを stdio でしか起動できないクライアント向けに、中継プログラムを用意しています。`Tools > Setup MCP Client > Claude Desktop` か `Tools > Copy MCP Client Config (stdio)` を選ぶと、Unity 同梱の .NET で `Library/UnityMcp/StdioBridge/` にビルドし、その起動コマンドを設定します。Windows の Claude Desktop では、`%LOCALAPPDATA%\Claude-Data\claude_*\` があればそこに、無ければ以前の Microsoft Store 版の場所（`%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Roaming\Claude\`）か `%APPDATA%\Claude\` に書き込みます。中継プログラムは要求のたびに `Library/UnityMcp/endpoint.txt`（ポート）と `UserSettings/UnityMcpAuthToken` を読むため、設定にトークンは含まれません。Editor を再起動した後は自動で初期化し直します。クライアントを Editor より先に起動しても構いません。プロジェクトを開いていない間は前回のツール一覧を返し、ツールの呼び出しには「プロジェクトを開いてください」と返します。開くと自動でつながり、`notifications/tools/list_changed` を送ります。
 
 ### Claude Code 以外のクライアント
 

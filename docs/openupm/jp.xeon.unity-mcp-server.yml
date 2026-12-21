@@ -4,7 +4,7 @@ displayName: Unity MCP Server
 description: MCP server running inside the Unity Editor, with no external runtime. Lets AI agents compile, test, edit scenes and drive Play Mode.
 repoUrl: 'https://github.com/AraiYuhki/UnityMcpServer'
 parentRepoUrl: null
-licenseSpdxId: MIT
+licenseSpdxId: MIT OR Apache-2.0
 licenseName: MIT License OR Apache License 2.0
 topics:
   - ai

@@ -24,8 +24,10 @@ namespace UnityMcp.Handlers
                 {
                     Tools = new ToolsCapability
                     {
-                        ListChanged = false
-                    }
+                        ListChanged = true
+                    },
+                    Resources = new { },
+                    Prompts = new { }
                 }
             };
 

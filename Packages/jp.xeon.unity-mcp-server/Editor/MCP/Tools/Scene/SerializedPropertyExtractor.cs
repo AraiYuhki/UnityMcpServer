@@ -50,7 +50,7 @@ namespace UnityMcp.Tools.Scene
         /// </summary>
         /// <param name="component">対象コンポーネント</param>
         /// <returns>プロパティパスをキー、値をバリューとした辞書</returns>
-        public static Dictionary<string, object> ExtractFields(Component component)
+        public static Dictionary<string, object> ExtractFields(UnityEngine.Object component)
         {
             var fields = new Dictionary<string, object>();
             var so = new SerializedObject(component);

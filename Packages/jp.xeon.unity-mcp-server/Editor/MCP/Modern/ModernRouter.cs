@@ -15,6 +15,8 @@ namespace UnityMcp.Modern
 
         private readonly ToolsListHandler toolsListHandler = new ToolsListHandler();
         private readonly ToolsCallHandler toolsCallHandler = new ToolsCallHandler();
+        private readonly ResourcesHandler resourcesHandler = new ResourcesHandler();
+        private readonly PromptsHandler promptsHandler = new PromptsHandler();
 
         public async Task<JsonRpcResponse> RouteAsync(JsonRpcRequest request)
         {
@@ -26,6 +28,14 @@ namespace UnityMcp.Modern
                     return Complete(toolsListHandler.Handle(request), cacheable: true);
                 case "tools/call":
                     return Complete(await toolsCallHandler.Handle(request), cacheable: false);
+                case "resources/list":
+                    return Complete(resourcesHandler.List(request), cacheable: true);
+                case "resources/read":
+                    return Complete(await resourcesHandler.Read(request), cacheable: false);
+                case "prompts/list":
+                    return Complete(promptsHandler.List(request), cacheable: true);
+                case "prompts/get":
+                    return Complete(promptsHandler.Get(request), cacheable: false);
                 default:
                     return MethodNotFound(request);
             }
@@ -36,7 +46,7 @@ namespace UnityMcp.Modern
             var result = new
             {
                 supportedVersions = new[] { ModernProtocol.Version },
-                capabilities = new { tools = new { } }
+                capabilities = new { tools = new { }, resources = new { }, prompts = new { } }
             };
             return Complete(JsonRpcResponse.Success(request.Id, result), cacheable: true);
         }

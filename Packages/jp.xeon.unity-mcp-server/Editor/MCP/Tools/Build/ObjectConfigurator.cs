@@ -58,11 +58,9 @@ namespace UnityMcp.Tools.Build
                    ?? throw new InvalidOperationException($"Component type not found: '{name}'");
         }
 
-        // 'mass' のように m_ を省いた名前でも探す
         private static SerializedProperty FindProperty(SerializedObject serialized, string name, string componentType)
         {
-            var alias = "m_" + char.ToUpperInvariant(name[0]) + name.Substring(1);
-            return serialized.FindProperty(name) ?? serialized.FindProperty(alias)
+            return Common.SerializedPropertyFinder.Find(serialized, name)
                    ?? throw new InvalidOperationException(
                        $"Property '{name}' not found on {componentType}. Use get_component_info for property paths.");
         }

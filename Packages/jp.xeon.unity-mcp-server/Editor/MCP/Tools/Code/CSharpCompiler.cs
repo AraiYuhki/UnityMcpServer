@@ -46,7 +46,8 @@ namespace UnityMcp.Tools.Code
             var outputPath = Path.Combine(directory, $"McpScript_{Path.GetFileName(directory)}.dll");
             var responsePath = Path.Combine(directory, "csc.rsp");
             File.WriteAllText(sourcePath, source, Encoding.UTF8);
-            File.WriteAllLines(responsePath, BuildArguments(sourcePath, outputPath, references), Encoding.UTF8);
+            var arguments = BuildArguments(outputPath, references).Append($"\"{sourcePath}\"");
+            File.WriteAllLines(responsePath, arguments, Encoding.UTF8);
 
             var output = RunCompiler(responsePath);
             if (!File.Exists(outputPath))
@@ -57,10 +58,62 @@ namespace UnityMcp.Tools.Code
             return File.ReadAllBytes(outputPath);
         }
 
-        private static IEnumerable<string> BuildArguments(
-            string sourcePath, string outputPath, IReadOnlyList<string> references)
+        /// <summary>
+        /// 複数のソースをコンパイルして、コンパイラの出力（エラー・警告の行）を返す。生成物は捨てる。
+        /// </summary>
+        public string Diagnose(
+            IEnumerable<string> sourcePaths, IReadOnlyList<string> references, IEnumerable<string> defines, bool allowUnsafe)
         {
-            yield return "-target:library";
+            var directory = Path.Combine(Path.GetTempPath(), "UnityMcpCode", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                var arguments = BuildArguments(Path.Combine(directory, "Check.dll"), references)
+                    .Append("-define:" + string.Join(";", defines))
+                    .Append(allowUnsafe ? "-unsafe+" : "-unsafe-")
+                    .Concat(sourcePaths.Select(path => $"\"{path}\""));
+                var responsePath = Path.Combine(directory, "csc.rsp");
+                File.WriteAllLines(responsePath, arguments, Encoding.UTF8);
+                return RunCompiler(responsePath);
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
+        }
+
+        /// <summary>
+        /// 実行ファイル（dotnet で起動する DLL）を作る。失敗した場合はコンパイラの出力を例外にする。
+        /// </summary>
+        public void CompileProgram(IEnumerable<string> sourcePaths, IReadOnlyList<string> references, string outputPath)
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "UnityMcpCode", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                var arguments = BuildArguments(outputPath, references, "exe")
+                    .Concat(sourcePaths.Select(path => $"\"{path}\""));
+                var responsePath = Path.Combine(directory, "csc.rsp");
+                File.WriteAllLines(responsePath, arguments, Encoding.UTF8);
+                var output = RunCompiler(responsePath);
+                if (!File.Exists(outputPath))
+                {
+                    throw new InvalidOperationException($"Compilation failed:\n{output}");
+                }
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
+        }
+
+        /// <summary>Editor 同梱の dotnet の場所</summary>
+        public string DotnetPath => FindFile("dotnet.exe", "dotnet");
+
+        private static IEnumerable<string> BuildArguments(
+            string outputPath, IReadOnlyList<string> references, string target = "library")
+        {
+            yield return "-target:" + target;
             yield return "-nostdlib+";
             yield return "-nologo";
             yield return "-nowarn:0162,1701,1702";
@@ -71,15 +124,13 @@ namespace UnityMcp.Tools.Code
             {
                 yield return $"-r:\"{reference}\"";
             }
-
-            yield return $"\"{sourcePath}\"";
         }
 
         private string RunCompiler(string responsePath)
         {
             var startInfo = new ProcessStartInfo
             {
-                FileName = FindFile("dotnet.exe", "dotnet"),
+                FileName = DotnetPath,
                 Arguments = $"\"{FindCompiler()}\" -noconfig \"@{responsePath}\"",
                 UseShellExecute = false,
                 CreateNoWindow = true,
