@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-21
+
 ### Changed
 - **Behavior change**: `tools/list` first returns only the 19 most-used tools (tool definitions shrink from about 44,000 to 14,000 characters). `load_tools` loads the rest by group and announces them with `notifications/tools/list_changed`. Clients that do not refresh the list can use `call_tool`. To return every tool as before, turn on **List All Tools** in the settings asset
 - `capabilities.tools.listChanged` in the `initialize` response is now `true`

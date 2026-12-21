@@ -8,6 +8,8 @@
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-21
+
 ### Changed
 - **挙動の変更**: `tools/list` は最初によく使う19ツールだけを返す（ツール定義が約44,000→約14,000文字）。残りは `load_tools` で分類ごとに読み込み、`notifications/tools/list_changed` で通知する。一覧を更新しないクライアントは `call_tool` で呼べる。従来どおり全部を返すには設定アセットの **List All Tools** をオンにする
 - `initialize` の `capabilities.tools.listChanged` を `true` にした
