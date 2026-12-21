@@ -25,7 +25,7 @@ AI アシスタントやビルドシステムなど、外部ツールとの連�
     }
   ],
   "dependencies": {
-    "jp.xeon.unity-mcp-server": "3.1.0"
+    "jp.xeon.unity-mcp-server": "3.2.0"
   }
 }
 ```

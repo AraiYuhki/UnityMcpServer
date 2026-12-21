@@ -8,6 +8,8 @@
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-21
+
 ### Added
 - `edit_particles`: ParticleSystem を分かりやすい名前で設定し、指定した時刻の見た目を Play Mode に入らずに画像で返す
 - `build_objects` / `set_component_property` / `set_prefab_component_property` / `set_asset_properties` が、カーブ（`[{time,value}]`）・グラデーション（`[{time,color}]`）・配列・構造体の値に対応
