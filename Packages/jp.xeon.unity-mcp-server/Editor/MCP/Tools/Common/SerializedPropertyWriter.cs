@@ -2,6 +2,7 @@ using System;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityMcp.Tools.Common;
 
 namespace UnityMcp.Tools
 {
@@ -61,9 +62,57 @@ namespace UnityMcp.Tools
                 case SerializedPropertyType.LayerMask:
                     prop.intValue = LayerMaskParser.Parse(valueToken);
                     break;
+                case SerializedPropertyType.AnimationCurve:
+                    prop.animationCurveValue = CurveAndGradient.ParseCurve(valueToken);
+                    break;
+                case SerializedPropertyType.Gradient:
+                    prop.gradientValue = CurveAndGradient.ParseGradient(valueToken);
+                    break;
+                case SerializedPropertyType.ArraySize:
+                    prop.intValue = valueToken.Value<int>();
+                    break;
+                case SerializedPropertyType.Generic:
+                    ApplyGeneric(prop, valueToken, findObject);
+                    break;
                 default:
                     throw new InvalidOperationException(
                         $"Unsupported property type: {prop.propertyType}");
+            }
+        }
+
+        // 配列は全体を置き換え、構造体は指定したフィールドだけを変える
+        private static void ApplyGeneric(SerializedProperty prop, JToken valueToken, Func<string, GameObject> findObject)
+        {
+            if (prop.isArray)
+            {
+                ApplyArray(prop, valueToken, findObject);
+                return;
+            }
+
+            if (valueToken is not JObject json)
+            {
+                throw new InvalidOperationException($"'{prop.propertyPath}' takes an object of its fields.");
+            }
+
+            foreach (var field in json.Properties())
+            {
+                var child = SerializedPropertyFinder.FindRelative(prop, field.Name)
+                            ?? throw new InvalidOperationException($"Field '{field.Name}' not found in '{prop.propertyPath}'.");
+                Apply(child, field.Value, findObject);
+            }
+        }
+
+        private static void ApplyArray(SerializedProperty prop, JToken valueToken, Func<string, GameObject> findObject)
+        {
+            if (valueToken is not JArray array)
+            {
+                throw new InvalidOperationException($"'{prop.propertyPath}' takes an array.");
+            }
+
+            prop.arraySize = array.Count;
+            for (var i = 0; i < array.Count; i++)
+            {
+                Apply(prop.GetArrayElementAtIndex(i), array[i], findObject);
             }
         }
 

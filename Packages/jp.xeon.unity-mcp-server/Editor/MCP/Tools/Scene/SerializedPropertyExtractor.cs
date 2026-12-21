@@ -107,6 +107,8 @@ namespace UnityMcp.Tools.Scene
                 case SerializedPropertyType.Color: return prop.colorValue.ToString();
                 case SerializedPropertyType.Rect: return prop.rectValue.ToString();
                 case SerializedPropertyType.Bounds: return prop.boundsValue.ToString();
+                case SerializedPropertyType.AnimationCurve: return Common.CurveAndGradient.Format(prop.animationCurveValue);
+                case SerializedPropertyType.Gradient: return Common.CurveAndGradient.Format(prop.gradientValue);
                 default: return prop.type;
             }
         }

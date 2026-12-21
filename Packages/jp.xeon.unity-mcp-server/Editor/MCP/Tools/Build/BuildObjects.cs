@@ -28,7 +28,7 @@ namespace UnityMcp.Tools.Build
             "\"path\":{\"type\":\"string\",\"description\":\"Or change an existing one ('' is the prefab root)\"}," +
             "\"delete\":{\"type\":\"boolean\"}," +
             "\"kind\":{\"type\":\"string\",\"description\":\"Empty (default), Cube, Sphere, Capsule, Cylinder, Plane, Quad, Camera, DirectionalLight, " +
-            "PointLight, SpotLight, Sprite, ParticleSystem (module paths like InitialModule.startLifetime.scalar), AudioSource, ReflectionProbe, LightProbeGroup, Canvas, Panel, Image, Text, Button, Toggle, Slider, InputField, Dropdown, ScrollView, ProBuilder\"}," +
+            "PointLight, SpotLight, Sprite, ParticleSystem (then edit_particles), AudioSource, ReflectionProbe, LightProbeGroup, Canvas, Panel, Image, Text, Button, Toggle, Slider, InputField, Dropdown, ScrollView, ProBuilder\"}," +
             "\"prefab\":{\"type\":\"string\",\"description\":\"Instantiate this prefab instead\"}," +
             "\"position\":{\"type\":\"object\",\"description\":\"Local {x,y,z}\"},\"rotation\":{\"type\":\"object\",\"description\":\"Euler\"},\"scale\":{\"type\":\"object\"}," +
             "\"rect\":{\"type\":\"object\",\"description\":\"UI: anchorMin, anchorMax, pivot, anchoredPosition, sizeDelta as {x,y}\"}," +
@@ -38,7 +38,7 @@ namespace UnityMcp.Tools.Build
             "\"shape\":{\"type\":\"object\",\"description\":\"ProBuilder: type (Cube, Stair, CurvedStair, Prism, Cylinder, Cone, Pipe, Plane, Door, " +
             "Arch, Sphere, Torus, Polygon), size {x,y,z}, radius, height, sides, steps, points [{x,z}] for Polygon, collider\"}," +
             "\"components\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"type\":{\"type\":\"string\"}," +
-            "\"properties\":{\"type\":\"object\",\"description\":\"Serialized field: value. References: asset path, or object path in the same scene/prefab\"}}}}," +
+            "\"properties\":{\"type\":\"object\",\"description\":\"Serialized field: value. Curve [{time,value}], gradient [{time,color}], array, or object of fields. References: asset path, or object path in the same scene/prefab\"}}}}," +
             "\"tag\":{\"type\":\"string\"},\"layer\":{\"type\":\"string\"},\"active\":{\"type\":\"boolean\"},\"isStatic\":{\"type\":\"boolean\"}," +
             "\"children\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/object\"}}}}}}";
 

@@ -14,8 +14,17 @@ namespace UnityMcp.Tools.Common
                 return null;
             }
 
-            var alias = "m_" + char.ToUpperInvariant(name[0]) + name.Substring(1);
-            return serialized.FindProperty(name) ?? serialized.FindProperty(alias);
+            return serialized.FindProperty(name) ?? serialized.FindProperty(Alias(name));
+        }
+
+        public static SerializedProperty FindRelative(SerializedProperty parent, string name)
+        {
+            return parent.FindPropertyRelative(name) ?? parent.FindPropertyRelative(Alias(name));
+        }
+
+        private static string Alias(string name)
+        {
+            return "m_" + char.ToUpperInvariant(name[0]) + name.Substring(1);
         }
     }
 }

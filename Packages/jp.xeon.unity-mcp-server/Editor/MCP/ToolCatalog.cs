@@ -28,6 +28,7 @@ namespace UnityMcp
             Add("package", Effect.Destructive, "manage_packages");
             Add("profiling", Effect.ReadOnly, "profile_frames");
             Add("docs", Effect.ReadOnly, "lookup_api");
+            Add("particles", Effect.Destructive, "edit_particles");
             Add("code", Effect.Destructive, "execute_csharp");
             Add("menu", Effect.Destructive, "execute_menu_item");
             Add("runtime", Effect.ReadOnly, "get_runtime_value", "wait_for", "get_interactables");

@@ -60,7 +60,7 @@ The server starts with the Editor and listens on `http://localhost:7000/mcp/`.
 
 ## Tools
 
-78 built-in tools. At first only the common ones are listed: `check_status`, `verify_changes`, `get_verification_result`, `get_compile_errors`, `get_console_logs`, `get_scene_hierarchy`, `get_component_info`, `build_objects`, `set_component_property`, `add_component`, `open_scene`, `save_scene`, `enter_play_mode`, `exit_play_mode`, `take_screenshot`, `lookup_api`, `validate_script`, `load_tools` and `call_tool`. `load_tools` adds the others by group (for example `test`, `prefab`, `input`, `automation`) and tells the client the list changed; clients that do not refresh can call them with `call_tool`. To list everything from the start, turn on **List All Tools** in the settings asset.
+79 built-in tools. At first only the common ones are listed: `check_status`, `verify_changes`, `get_verification_result`, `get_compile_errors`, `get_console_logs`, `get_scene_hierarchy`, `get_component_info`, `build_objects`, `set_component_property`, `add_component`, `open_scene`, `save_scene`, `enter_play_mode`, `exit_play_mode`, `take_screenshot`, `lookup_api`, `validate_script`, `load_tools` and `call_tool`. `load_tools` adds the others by group (for example `test`, `prefab`, `input`, `automation`) and tells the client the list changed; clients that do not refresh can call them with `call_tool`. To list everything from the start, turn on **List All Tools** in the settings asset.
 
 | Category | Tools | Description |
 |----------|-------|-------------|
@@ -90,6 +90,7 @@ The server starts with the Editor and listens on `http://localhost:7000/mcp/`.
 | Asset | `create_asset` / `move_asset` / `delete_asset` / `import_asset` | Manage assets |
 | Asset | `get_asset_properties` / `set_asset_properties` | Read and write the serialized values of any asset, including ScriptableObjects and `ProjectSettings/*.asset` |
 | Material | `get_material_properties` / `set_material_property` | Inspect and edit materials |
+| Particles | `edit_particles` | Set a ParticleSystem's lifetime, emission, bursts, shape, size and color over time by plain names, and get an image of it at given times without entering Play Mode |
 | Animation | `get_animator_parameters` / `get_animation_clips` | Animator parameters and clips |
 | Animation | `create_animation_clip` / `create_animator_controller` | Clips from keyframes (values or sprite swaps); controllers with parameters, states and transitions |
 | PlayMode | `enter_play_mode` / `exit_play_mode` / `get_play_mode_state` / `step_frames` | Control Play Mode |

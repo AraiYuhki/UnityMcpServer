@@ -60,7 +60,7 @@ https://github.com/AraiYuhki/UnityMcpServer.git?path=Packages/jp.xeon.unity-mcp-
 
 ## 組み込みツール
 
-全78ツールです。最初に一覧に載るのはよく使うもの（`check_status` `verify_changes` `get_verification_result` `get_compile_errors` `get_console_logs` `get_scene_hierarchy` `get_component_info` `build_objects` `set_component_property` `add_component` `open_scene` `save_scene` `enter_play_mode` `exit_play_mode` `take_screenshot` `lookup_api` `validate_script` `load_tools` `call_tool`）だけです。残りは `load_tools` で分類（`test` `prefab` `input` `automation` など）ごとに読み込むと、クライアントに一覧の変更を通知します。一覧を更新しないクライアントは `call_tool` で呼べます。最初から全部載せるには、設定アセットの **List All Tools** をオンにします。
+全79ツールです。最初に一覧に載るのはよく使うもの（`check_status` `verify_changes` `get_verification_result` `get_compile_errors` `get_console_logs` `get_scene_hierarchy` `get_component_info` `build_objects` `set_component_property` `add_component` `open_scene` `save_scene` `enter_play_mode` `exit_play_mode` `take_screenshot` `lookup_api` `validate_script` `load_tools` `call_tool`）だけです。残りは `load_tools` で分類（`test` `prefab` `input` `automation` など）ごとに読み込むと、クライアントに一覧の変更を通知します。一覧を更新しないクライアントは `call_tool` で呼べます。最初から全部載せるには、設定アセットの **List All Tools** をオンにします。
 
 | 分類 | ツール名 | 説明 |
 |------|---------|------|
@@ -90,6 +90,7 @@ https://github.com/AraiYuhki/UnityMcpServer.git?path=Packages/jp.xeon.unity-mcp-
 | アセット | `create_asset` / `move_asset` / `delete_asset` / `import_asset` | アセットの作成・移動・削除・再インポート |
 | アセット | `get_asset_properties` / `set_asset_properties` | ScriptableObject や `ProjectSettings/*.asset` を含む、任意のアセットのシリアライズされた値の読み書き |
 | マテリアル | `get_material_properties` / `set_material_property` | マテリアルの参照・編集 |
+| パーティクル | `edit_particles` | ParticleSystem の寿命・放出・バースト・形・大きさや色の変化などを分かりやすい名前で設定し、指定した時刻の見た目を Play Mode に入らずに画像で返す |
 | アニメーション | `get_animator_parameters` / `get_animation_clips` | Animator のパラメータ・クリップ |
 | アニメーション | `create_animation_clip` / `create_animator_controller` | キーフレームからクリップを作成（値の変化、スプライトの切り替え）。パラメータ・ステート・遷移を持つコントローラーを作成 |
 | PlayMode | `enter_play_mode` / `exit_play_mode` / `get_play_mode_state` / `step_frames` | PlayMode の操作 |

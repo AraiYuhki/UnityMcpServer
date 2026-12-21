@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- `edit_particles`: set up a ParticleSystem by plain names and get an image of it at given times without entering Play Mode
+- `build_objects`, `set_component_property`, `set_prefab_component_property` and `set_asset_properties` accept curves (`[{time,value}]`), gradients (`[{time,color}]`), arrays and structs
+
+### Changed
+- Reading a curve or gradient returns its keys instead of the type name
+
 ## [3.1.0] - 2026-12-21
 
 ### Changed

@@ -116,6 +116,7 @@ namespace UnityMcp
             TryRegisterTool(new Tools.Meta.LoadTools());
             TryRegisterTool(new Tools.Meta.CallTool());
             TryRegisterTool(new BuildObjects());
+            TryRegisterTool(new Tools.Particles.EditParticles());
             TryRegisterTool(new Tools.Docs.LookupApi());
             TryRegisterTool(new Tools.Profiling.ProfileFrames());
             TryRegisterTool(new Tools.Scene.BakeLighting());

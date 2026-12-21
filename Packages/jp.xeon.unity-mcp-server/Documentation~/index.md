@@ -153,7 +153,7 @@ MCP 2026-07-28（`initialize` とセッションを持たない方式）と、20
 
 ### 組み込みツール
 
-全78ツールです。最初に `tools/list` で返すのは、よく使う19ツールだけです。残りは `load_tools`（分類名かツール名の配列）で読み込むと、そのセッションの一覧に加わり、GET のイベントストリームに `notifications/tools/list_changed` を送ります。一覧を更新しないクライアントは、`call_tool`（`name` と `arguments`）で呼べます。一覧に無いツールも `tools/call` で直接呼べます。設定アセットの **List All Tools** をオンにすると、最初から全ツールを返します。
+全79ツールです。最初に `tools/list` で返すのは、よく使う19ツールだけです。残りは `load_tools`（分類名かツール名の配列）で読み込むと、そのセッションの一覧に加わり、GET のイベントストリームに `notifications/tools/list_changed` を送ります。一覧を更新しないクライアントは、`call_tool`（`name` と `arguments`）で呼べます。一覧に無いツールも `tools/call` で直接呼べます。設定アセットの **List All Tools** をオンにすると、最初から全ツールを返します。
 
 | 分類 | ツール名 | 説明 |
 |------|---------|------|
@@ -183,6 +183,7 @@ MCP 2026-07-28（`initialize` とセッションを持たない方式）と、20
 | アセット | `create_asset` / `move_asset` / `delete_asset` / `import_asset` | アセットの作成・移動・削除・再インポート |
 | アセット | `get_asset_properties` / `set_asset_properties` | 任意のアセット（サブアセットは型名で選ぶ、`ProjectSettings/*.asset` も可）のシリアライズされた値の読み書き。1つでも失敗したら何も変えない |
 | マテリアル | `get_material_properties` / `set_material_property` | マテリアルの参照・編集 |
+| パーティクル | `edit_particles` | ParticleSystem の寿命・放出・バースト・形・大きさや色の変化などを分かりやすい名前で設定し、指定した時刻の見た目を Play Mode に入らずに画像で返す。数値は一定・`[最小,最大]`・カーブ `[{time,value}]`、色は1色・2色・グラデーション `[{time,color}]` で指定できる。画像は Edit Mode のみ |
 | アニメーション | `get_animator_parameters` / `get_animation_clips` | Animatorのパラメータ・クリップを取得 |
 | アニメーション | `create_animation_clip` / `create_animator_controller` | キーフレームからクリップを作成（値、またはスプライトなど参照の切り替え）。パラメータ・ステート・遷移（`Any` から可）を持つコントローラーを作成。上書きしても GUID は変わらない |
 | PlayMode | `enter_play_mode` / `exit_play_mode` / `get_play_mode_state` / `step_frames` | PlayModeの開始・終了・状態取得・コマ送り |
