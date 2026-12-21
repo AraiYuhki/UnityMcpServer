@@ -1,5 +1,6 @@
 #if MCP_INPUT_SYSTEM
 using System.Collections;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -59,13 +60,40 @@ namespace UnityMcp.PlayModeTests
         public IEnumerator KeyboardReachesTheGameAfterBeingDisabledInTheBackground()
         {
             var keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
-            InputSystem.DisableDevice(keyboard);
+            DisableWhileInBackground(keyboard);
 
-            yield return invoker.Invoke(new SimulateKeyboard(), new { keys = new[] { "Space" } });
+            // MCP のツールは Editor の更新から呼ばれ、そこでは InputDevice.enabled が true を返す
+            System.Threading.Tasks.Task<object> task = null;
+            void Invoke()
+            {
+                EditorApplication.update -= Invoke;
+                task = new SimulateKeyboard().Execute("{\"keys\":[\"Space\"]}");
+            }
+
+            EditorApplication.update += Invoke;
+            yield return new WaitUntil(() => task != null && task.IsCompleted);
             yield return null;
 
-            Assert.IsTrue(keyboard.enabled);
+            task.GetAwaiter().GetResult();
             Assert.AreEqual(1, probe.SpacePresses);
+        }
+
+        // 利用者が止めたデバイスは、入力を送っても止めたまま
+        [UnityTest]
+        public IEnumerator KeyboardDisabledByTheUserStaysDisabled()
+        {
+            var keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+            InputSystem.DisableDevice(keyboard);
+            try
+            {
+                yield return invoker.Invoke(new SimulateKeyboard(), new { keys = new[] { "Space" } });
+
+                Assert.IsFalse(keyboard.enabled);
+            }
+            finally
+            {
+                InputSystem.EnableDevice(keyboard);
+            }
         }
 
         // 一時停止中も入力は届き、一時停止は保たれる。
@@ -114,6 +142,16 @@ namespace UnityMcp.PlayModeTests
 
             Assert.AreEqual(1, probe.Touches);
             Assert.AreEqual(110f, probe.LastTouch.x, 1f);
+        }
+
+        // Input System がフォーカスを失ったときと同じ方法で無効にする。公開の API には無いため内部を呼ぶ
+        private static void DisableWhileInBackground(InputDevice device)
+        {
+            const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
+            var manager = typeof(InputSystem).GetField("s_Manager", Flags).GetValue(null);
+            var method = manager.GetType().GetMethod("EnableOrDisableDevice", Flags);
+            var scope = System.Enum.Parse(method.GetParameters()[2].ParameterType, "TemporaryWhilePlayerIsInBackground");
+            method.Invoke(manager, new[] { device, false, scope });
         }
 
         private class Probe : MonoBehaviour

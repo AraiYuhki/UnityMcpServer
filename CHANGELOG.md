@@ -8,6 +8,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- 3.2.1 の修正後も、Editor が背面のまま Play Mode に入ると `simulate_keyboard` が届かないことがあったのを修正。`InputDevice.enabled` は Editor の更新中、背面で無効にされたデバイスにも true を返すため、内部のフラグで判定する。利用者が `DisableDevice` で止めたデバイスは有効に戻さない
+
 ## [3.2.1] - 2026-12-22
 
 ### Fixed

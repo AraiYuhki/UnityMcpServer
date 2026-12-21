@@ -1,4 +1,5 @@
 #if MCP_INPUT_SYSTEM
+using System.Reflection;
 using UnityEditor;
 using UnityEngine.InputSystem;
 
@@ -16,6 +17,11 @@ namespace UnityMcp.Tools.InputSimulation
     internal static class InputFocusOverride
     {
         private const string Key = "UnityMcp.InputFocusOverride";
+
+        // InputDevice.enabled は Editor の更新中、背面で無効にされたデバイスにも true を返す。
+        // ツールは Editor の更新から呼ばれるため、内部のフラグを直接見る
+        private static readonly PropertyInfo DisabledWhileInBackground =
+            typeof(InputDevice).GetProperty("disabledWhileInBackground", BindingFlags.Instance | BindingFlags.NonPublic);
 
         static InputFocusOverride()
         {
@@ -39,17 +45,28 @@ namespace UnityMcp.Tools.InputSimulation
 
         /// <summary>
         /// 背面で無効にされたデバイスを有効に戻す。無効なデバイスへ送ったイベントは捨てられるため。
-        /// 背面で動けないデバイスだけを対象にし、背面でも動けるのに無効なものは利用者が止めたものとして残す。
+        /// 利用者が DisableDevice で止めたデバイスは残す。
         /// </summary>
         private static void EnableDevicesDisabledInBackground()
         {
             foreach (var device in InputSystem.devices)
             {
-                if (!device.enabled && !device.canRunInBackground)
+                if (IsDisabledInBackground(device))
                 {
                     InputSystem.EnableDevice(device);
                 }
             }
+        }
+
+        private static bool IsDisabledInBackground(InputDevice device)
+        {
+            if (DisabledWhileInBackground != null)
+            {
+                return (bool)DisabledWhileInBackground.GetValue(device);
+            }
+
+            // 内部のフラグが見つからない版では、背面で動けないのに無効なものを対象にする
+            return !device.enabled && !device.canRunInBackground;
         }
 
         private static void Restore(PlayModeStateChange change)
