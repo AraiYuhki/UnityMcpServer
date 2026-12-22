@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.2.2] - 2026-12-22
+
 ### Fixed
 - `simulate_keyboard` could still fail to reach the game after 3.2.1 when Play Mode started with the Editor in the background. `InputDevice.enabled` returns true during Editor updates for devices disabled in the background, so the internal flag is now checked. Devices disabled by the user with `DisableDevice` are left disabled
 
